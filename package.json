@@ -1,0 +1,1 @@
+{"name":"surat-brts-live","version":"1.0.0","type":"module","description":"Surat BRTS / Sitilink bus map with estimated bus positions, route details and journey planner","scripts":{"start":"node server.js","test":"node --test test/*.test.js"},"engines":{"node":">=18"}}

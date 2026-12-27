@@ -1,0 +1,1018 @@
+{
+ "generated": "2026-12-27",
+ "stations": [
+  {
+   "id": "adajan-gsrtc",
+   "name": "Adajan G.S.R.T.C.",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "adajan-patiya",
+   "name": "Adajan Patiya",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "athwa-gate",
+   "name": "Athwa Gate",
+   "lat": 21.1857316,
+   "lon": 72.8107597,
+   "coordSource": "OpenStreetMap via Nominatim: Athwa Gate Circle, Surat, Chorasi Taluka, Surat, Gujarat, 395001, India"
+  },
+  {
+   "id": "majura-gate",
+   "name": "Majura Gate",
+   "lat": 21.1809637,
+   "lon": 72.8183933,
+   "coordSource": "OpenStreetMap via Nominatim: Majura Gate, Majura Gate Flyover, Surat, Katargam Taluka, Surat, Gujarat, 395001, India"
+  },
+  {
+   "id": "udhna-darwaja",
+   "name": "Udhna Darwaja",
+   "lat": 21.1800958,
+   "lon": 72.8336081,
+   "coordSource": "OpenStreetMap via Nominatim: Indian Oil, Khatodra Colony,Udhna Darwaja, Udhna Main Road, Majura Taluka, Surat, Gujarat, 395002, India"
+  },
+  {
+   "id": "railway-station",
+   "name": "Railway Station",
+   "lat": 21.2050556,
+   "lon": 72.8406854,
+   "coordSource": "OpenStreetMap via Nominatim: Surat Railway Station, Sumul Dairy Road, Mini Bazar, Surat, Puna Taluka, Surat, Gujarat, 395003, India"
+  },
+  {
+   "id": "katargam-darwaja",
+   "name": "Katargam Darwaja",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "kharwarnagar",
+   "name": "Kharwarnagar",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "udhna-gsrtc",
+   "name": "Udhna G.S.R.T.C.",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "pandesara-gidc",
+   "name": "Pandesara GIDC Cross",
+   "lat": 21.1309425,
+   "lon": 72.8527376,
+   "coordSource": "OpenStreetMap via Nominatim: Indian Oil, Pandesara, Udhna, SH6, GIDC, Majura Taluka, Surat, Gujarat, 395023, India"
+  },
+  {
+   "id": "bhestan",
+   "name": "Bhestan",
+   "lat": 21.1225832,
+   "lon": 72.8630342,
+   "coordSource": "OpenStreetMap via Nominatim: Bhestan, SH6, GIDC, Majura Taluka, Surat, Gujarat, 395023, India"
+  },
+  {
+   "id": "unn-patiya",
+   "name": "Unn Patiya",
+   "lat": 21.1121624,
+   "lon": 72.8603336,
+   "coordSource": "OpenStreetMap via Nominatim: Indian Oil, Unn Char Rasta, Unn Patiya, SH6, GIDC, Majura Taluka, Surat, Gujarat, 395023, India"
+  },
+  {
+   "id": "sachin-gidc",
+   "name": "Sachin GIDC Naka",
+   "lat": 21.07841,
+   "lon": 72.873219,
+   "coordSource": "OpenStreetMap via Nominatim: Satadhar Hospital, Sachin-Kansad Road, Road No.2, GIDC, Sachin, Chorasi Taluka, Surat, Gujarat, 394230, India"
+  },
+  {
+   "id": "sachin-station",
+   "name": "Sachin Railway Station",
+   "lat": 21.0778781,
+   "lon": 72.8744643,
+   "coordSource": "OpenStreetMap via Nominatim: Sachin, Dandi Heritage Highway, Sachin, Chorasi Taluka, Surat, Gujarat, 394235, India"
+  },
+  {
+   "id": "ongc-colony",
+   "name": "ONGC Colony",
+   "lat": 21.142053,
+   "lon": 72.7503914,
+   "coordSource": "OpenStreetMap via Nominatim: ONGC Colony Phase-1, Majura Taluka, Surat, Gujarat, India"
+  },
+  {
+   "id": "sd-jain",
+   "name": "S.D. Jain School",
+   "lat": 21.1526129,
+   "lon": 72.7722585,
+   "coordSource": "OpenStreetMap via Nominatim: SD Jain School (Higher Secondary), Udhna Magdalla Road, Majura Taluka, Surat, Gujarat, 394518, India"
+  },
+  {
+   "id": "someshwar",
+   "name": "Someshwar Junction",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "vnsgu",
+   "name": "V.N.S.G.U.",
+   "lat": 21.1562179,
+   "lon": 72.7899164,
+   "coordSource": "OpenStreetMap via Nominatim: Veer Narmad South Gujarat University, Walking Path, Majura Taluka, Surat, Gujarat, 395007, India"
+  },
+  {
+   "id": "anuvrat-dwar",
+   "name": "Anuvrat Dwar",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "hirabaug",
+   "name": "Hirabaug",
+   "lat": 21.2156438,
+   "lon": 72.8608731,
+   "coordSource": "OpenStreetMap via Nominatim: Hirabaug Health center, Varachha Flyover, Hirabag, Puna Taluka, Surat, Gujarat, 395006, India"
+  },
+  {
+   "id": "kapodra",
+   "name": "Kapodra",
+   "lat": 21.2164638,
+   "lon": 72.8675472,
+   "coordSource": "OpenStreetMap via Nominatim: Kapodra, Varachha Flyover, Hirabag, Puna Taluka, Surat, Gujarat, 395101, India"
+  },
+  {
+   "id": "parvat-patiya",
+   "name": "Parvat Patiya",
+   "lat": 21.179589,
+   "lon": 72.866238,
+   "coordSource": "OpenStreetMap via Nominatim: UHC, Parvat, Puna Patiya Flyover, Puna Taluka, Surat, Gujarat, 395012, India"
+  },
+  {
+   "id": "amazia",
+   "name": "Amazia Amusement Park",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "puna-gam",
+   "name": "Puna Gam Junction",
+   "lat": 21.2024032,
+   "lon": 72.8765658,
+   "coordSource": "OpenStreetMap via Nominatim: Dr. Narendra M Patel, Puna Gam, Canal Corridor, Yogi chowk, Puna Taluka, Surat, Gujarat, 395010, India"
+  },
+  {
+   "id": "yogi-chowk",
+   "name": "Yogi Chowk",
+   "lat": 21.2147606,
+   "lon": 72.8886881,
+   "coordSource": "OpenStreetMap via Nominatim: Yogi chowk, Puna Taluka, Surat, Gujarat, 395006, India"
+  },
+  {
+   "id": "sarthana-nature-park",
+   "name": "Sarthana Nature Park",
+   "lat": 21.2320424,
+   "lon": 72.8981461,
+   "coordSource": "OpenStreetMap via Nominatim: Sarthana Nature Park & Zoo, Yogi chowk, Puna Taluka, Surat, Gujarat, 395013, India"
+  },
+  {
+   "id": "sarthana-jakat",
+   "name": "Sarthana Jakat Naka",
+   "lat": 21.2301328,
+   "lon": 72.9008193,
+   "coordSource": "OpenStreetMap via Nominatim: Sarthana Jakatnaka, Kamrej Taluka, Surat, Gujarat, 395013, India"
+  },
+  {
+   "id": "jahangirpura",
+   "name": "Jahangirpura",
+   "lat": 21.2328628,
+   "lon": 72.7906248,
+   "coordSource": "OpenStreetMap via Nominatim: Jahangirpura Bridge, Surat, Gujarat, 395005, India"
+  },
+  {
+   "id": "jahangirpura-hall",
+   "name": "Jahangirpura Community Hall",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "kadodara",
+   "name": "Kadodara",
+   "lat": 21.170118,
+   "lon": 72.965079,
+   "coordSource": "OpenStreetMap via Nominatim: PHC, Kadodara, NH48, Chalthan, Palsana Taluka, Surat, Gujarat, 394327, India"
+  },
+  {
+   "id": "pal-rto",
+   "name": "Pal R.T.O.",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "kosad",
+   "name": "Kosad",
+   "lat": 21.2611962,
+   "lon": 72.867483,
+   "coordSource": "OpenStreetMap via Nominatim: Kosad, Eden Rd, Adajan Taluka, Surat, Gujarat, 394105, India"
+  },
+  {
+   "id": "kosad-ews",
+   "name": "Kosad EWS H2",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "althan-depot",
+   "name": "Althan Depot Terminal",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "dindoli",
+   "name": "Dindoli",
+   "lat": 21.1523213,
+   "lon": 72.8724865,
+   "coordSource": "OpenStreetMap via Nominatim: Dindoli, Udhna Taluka, Surat, Gujarat, 394210, India"
+  },
+  {
+   "id": "dindoli-varigruh",
+   "name": "Dindoli Varigruh",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "kamrej",
+   "name": "Kamrej",
+   "lat": 21.2797773,
+   "lon": 72.948269,
+   "coordSource": "OpenStreetMap via Nominatim: Kamrej, Kamrej Taluka, Surat, Gujarat, 394180, India"
+  },
+  {
+   "id": "amroli",
+   "name": "Amroli",
+   "lat": 21.2365329,
+   "lon": 72.8568313,
+   "coordSource": "OpenStreetMap via Nominatim: Amroli Utran Bridge, Chhaprabhatha, Adajan Taluka, Surat, Gujarat, 394107, India"
+  },
+  {
+   "id": "utran-rob",
+   "name": "Utran R.O.B. Bridge",
+   "lat": 21.2335705,
+   "lon": 72.8551871,
+   "coordSource": "OpenStreetMap via Nominatim: Utran, Amroli Utran Bridge, Chhaprabhatha, Adajan Taluka, Surat, Gujarat, 394107, India"
+  },
+  {
+   "id": "gajera-circle",
+   "name": "Gajera Circle",
+   "lat": null,
+   "lon": null,
+   "coordSource": null
+  },
+  {
+   "id": "varachha",
+   "name": "Varachha",
+   "lat": 21.2130113,
+   "lon": 72.8572587,
+   "coordSource": "OpenStreetMap via Nominatim: Winsant Online, 101, sahyog chambers, Varachha Flyover, Mini Bazar, Surat, Puna Taluka, Surat, Gujarat, 395006, India"
+  },
+  {
+   "id": "chowk",
+   "name": "Chowk Bazar",
+   "lat": 21.1957218,
+   "lon": 72.8191985,
+   "coordSource": "OpenStreetMap via Nominatim: Chowk Bazar, NH6, Salabatpura, Surat, Gujarat, 395001, India"
+  },
+  {
+   "id": "godadara",
+   "name": "Godadara",
+   "lat": 21.1754975,
+   "lon": 72.872165,
+   "coordSource": "OpenStreetMap via Nominatim: Kashiba Children Hospital, Godadara, Flyover, Dindoli, Udhna Taluka, Surat, Gujarat, 395011, India"
+  },
+  {
+   "id": "gopi-talav",
+   "name": "Gopi Talav",
+   "lat": 21.188573,
+   "lon": 72.8294539,
+   "coordSource": "OpenStreetMap via Nominatim: Gopi Talav, Salabatpura, Surat, Gujarat, India"
+  },
+  {
+   "id": "airport",
+   "name": "Surat Airport",
+   "lat": 21.1162883,
+   "lon": 72.7417269,
+   "coordSource": "OpenStreetMap via Nominatim: Surat Airport, Dumas Road, Dumas, Majura Taluka, Surat, Gujarat, 394320, India"
+  },
+  {
+   "id": "dumas",
+   "name": "Dumas",
+   "lat": 21.0878845,
+   "lon": 72.712561,
+   "coordSource": "OpenStreetMap via Nominatim: Dumas, Majura Taluka, Surat, Gujarat, 394550, India"
+  },
+  {
+   "id": "piplod",
+   "name": "Piplod",
+   "lat": 21.1519551,
+   "lon": 72.7625676,
+   "coordSource": "OpenStreetMap via Nominatim: W3255monarch dumas road piplod surat, Dumas Road, Majura Taluka, Surat, Gujarat, 395007, India"
+  },
+  {
+   "id": "rander",
+   "name": "Rander Gam",
+   "lat": 21.2160703,
+   "lon": 72.799745,
+   "coordSource": "OpenStreetMap via Nominatim: Rander Sultaniya Gymkhana, Causeway Bridge/Vir Narmad Sarovar, Surat, Katargam Taluka, Surat, Gujarat, 395005, India"
+  },
+  {
+   "id": "palanpur-gam",
+   "name": "Palanpur Gam",
+   "lat": 21.2088513,
+   "lon": 72.7719567,
+   "coordSource": "OpenStreetMap via Nominatim: The Palm Garden, Near Canal Road, Palanpur Gam, Surat, Chorasi Taluka, Surat, Gujarat, 395009, India"
+  },
+  {
+   "id": "olpad",
+   "name": "Olpad",
+   "lat": 21.3360054,
+   "lon": 72.7516479,
+   "coordSource": "OpenStreetMap via Nominatim: Olpad, Olpad Taluka, Surat, Gujarat, 394540, India"
+  },
+  {
+   "id": "sayan",
+   "name": "Sayan",
+   "lat": 21.3174619,
+   "lon": 72.8900005,
+   "coordSource": "OpenStreetMap via Nominatim: Sayan, SH167, Sayan, Olpad Taluka, Surat, Gujarat, 394130, India"
+  },
+  {
+   "id": "variav",
+   "name": "Variav Gam",
+   "lat": 21.2595295,
+   "lon": 72.8167703,
+   "coordSource": "OpenStreetMap via Nominatim: Variav Charitable Dispensary, SH168, Adajan Taluka, Surat, Gujarat, 394520, India"
+  }
+ ],
+ "routes": [
+  {
+   "id": "01",
+   "type": "brts",
+   "from": "Adajan G.S.R.T.C.",
+   "to": "Adajan G.S.R.T.C. (Clockwise)",
+   "stops": [
+    "adajan-gsrtc",
+    "adajan-patiya",
+    "athwa-gate",
+    "majura-gate",
+    "udhna-darwaja",
+    "railway-station",
+    "katargam-darwaja",
+    "adajan-gsrtc"
+   ],
+   "loop": true,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "02",
+   "type": "brts",
+   "from": "Adajan G.S.R.T.C.",
+   "to": "Adajan G.S.R.T.C. (Anti-Clockwise)",
+   "stops": [
+    "adajan-gsrtc",
+    "katargam-darwaja",
+    "railway-station",
+    "udhna-darwaja",
+    "majura-gate",
+    "athwa-gate",
+    "adajan-patiya",
+    "adajan-gsrtc"
+   ],
+   "loop": true,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "11",
+   "type": "brts",
+   "from": "Udhna Darwaja",
+   "to": "Sachin GIDC Naka",
+   "stops": [
+    "udhna-darwaja",
+    "kharwarnagar",
+    "udhna-gsrtc",
+    "pandesara-gidc",
+    "bhestan",
+    "unn-patiya",
+    "sachin-gidc"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "12",
+   "type": "brts",
+   "from": "ONGC Colony",
+   "to": "Sarthana Nature Park",
+   "stops": [
+    "ongc-colony",
+    "sd-jain",
+    "someshwar",
+    "vnsgu",
+    "anuvrat-dwar",
+    "hirabaug",
+    "kapodra",
+    "parvat-patiya",
+    "amazia",
+    "puna-gam",
+    "yogi-chowk",
+    "sarthana-nature-park"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "13",
+   "type": "brts",
+   "from": "Jahangirpura Community Hall",
+   "to": "Kadodara",
+   "stops": [
+    "jahangirpura-hall",
+    "jahangirpura",
+    "katargam-darwaja",
+    "varachha",
+    "kapodra",
+    "sarthana-jakat",
+    "kamrej",
+    "kadodara"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "14",
+   "type": "brts",
+   "from": "ONGC Colony",
+   "to": "Kosad EWS H2",
+   "stops": [
+    "ongc-colony",
+    "pal-rto",
+    "adajan-patiya",
+    "jahangirpura",
+    "katargam-darwaja",
+    "kosad-ews"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "15AA",
+   "type": "brts",
+   "from": "Althan Depot Terminal",
+   "to": "Althan Depot Terminal (Anti-Clockwise via Amazia)",
+   "stops": [
+    "althan-depot",
+    "someshwar",
+    "vnsgu",
+    "anuvrat-dwar",
+    "parvat-patiya",
+    "amazia",
+    "althan-depot"
+   ],
+   "loop": true,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "15CC",
+   "type": "brts",
+   "from": "Althan Depot Terminal",
+   "to": "Althan Depot Terminal (Clockwise via Amazia)",
+   "stops": [
+    "althan-depot",
+    "amazia",
+    "parvat-patiya",
+    "anuvrat-dwar",
+    "vnsgu",
+    "someshwar",
+    "althan-depot"
+   ],
+   "loop": true,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "16",
+   "type": "brts",
+   "from": "Kosad",
+   "to": "Dindoli Varigruh",
+   "stops": [
+    "kosad",
+    "katargam-darwaja",
+    "railway-station",
+    "udhna-darwaja",
+    "kharwarnagar",
+    "dindoli",
+    "dindoli-varigruh"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "17",
+   "type": "brts",
+   "from": "Kamrej",
+   "to": "Pal R.T.O.",
+   "stops": [
+    "kamrej",
+    "sarthana-jakat",
+    "kapodra",
+    "hirabaug",
+    "majura-gate",
+    "athwa-gate",
+    "adajan-patiya",
+    "pal-rto"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "17E",
+   "type": "brts",
+   "from": "Kamrej",
+   "to": "Sachin GIDC Naka",
+   "stops": [
+    "kamrej",
+    "sarthana-jakat",
+    "kapodra",
+    "hirabaug",
+    "gajera-circle",
+    "dindoli",
+    "sachin-gidc"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "18",
+   "type": "brts",
+   "from": "Railway Station",
+   "to": "Utran R.O.B. Bridge",
+   "stops": [
+    "railway-station",
+    "katargam-darwaja",
+    "amroli",
+    "utran-rob"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "19",
+   "type": "brts",
+   "from": "Railway Station",
+   "to": "Kadodara",
+   "stops": [
+    "railway-station",
+    "varachha",
+    "kapodra",
+    "sarthana-jakat",
+    "kamrej",
+    "kadodara"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "20",
+   "type": "brts",
+   "from": "Kosad EWS H2",
+   "to": "Kharwarnagar",
+   "stops": [
+    "kosad-ews",
+    "katargam-darwaja",
+    "railway-station",
+    "udhna-darwaja",
+    "kharwarnagar"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "21",
+   "type": "brts",
+   "from": "Jahangirpura",
+   "to": "Althan Depot Terminal",
+   "stops": [
+    "jahangirpura",
+    "adajan-patiya",
+    "athwa-gate",
+    "majura-gate",
+    "althan-depot"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "22",
+   "type": "brts",
+   "from": "Sarthana Nature Park",
+   "to": "Kosad EWS H2",
+   "stops": [
+    "sarthana-nature-park",
+    "kapodra",
+    "hirabaug",
+    "katargam-darwaja",
+    "kosad-ews"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "23",
+   "type": "brts",
+   "from": "Kamrej",
+   "to": "Sachin Railway Station",
+   "stops": [
+    "kamrej",
+    "sarthana-jakat",
+    "railway-station",
+    "udhna-darwaja",
+    "bhestan",
+    "sachin-station"
+   ],
+   "loop": false,
+   "keyStationsOnly": true
+  },
+  {
+   "id": "102",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Moti Ved (Katargam)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "103",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Mota Varachha",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "104",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Vrukshlaxmi Society",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "105",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Chiku Wadi (Pandesara)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "106",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Abhva Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "107",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Vivekanand College (Jahangirpura)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "109",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Kadodara",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "112",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Kosad Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "116A",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Khajod Gam (via SIECC Road)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "116B",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Khajod Gam (via Bhimrad Canal Road)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "117",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Palanpur Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "118",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Sayan",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "126",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "V.N.S.G.U.",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "127",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Rander Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "136",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Airport",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "137",
+   "type": "city",
+   "from": "Railway Station",
+   "to": "Variav Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "153",
+   "type": "city",
+   "from": "Gopi Talav",
+   "to": "Kapodara",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "202",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Laxmidham Society",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "204",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Godadara",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "205",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Unn / Kanakpur / Gabheni Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "206",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Dumas (via C.K. Pithawala College)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "207",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Vaishnodevi Township",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "209",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Vrukshlaxmi Society",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "212",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Kosad Gam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "216",
+   "type": "city",
+   "from": "Chowk",
+   "to": "Dumas",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "217",
+   "type": "city",
+   "from": "Makkai Pool",
+   "to": "SGM College, Bhesan",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "226",
+   "type": "city",
+   "from": "Kosad Gam",
+   "to": "V.N.S.G.U.",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "254",
+   "type": "city",
+   "from": "Katargam",
+   "to": "Godadara",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "305",
+   "type": "city",
+   "from": "Unn Industrial Estate",
+   "to": "Kharwarnagar",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "315",
+   "type": "city",
+   "from": "Bhestan Garden",
+   "to": "Kharwarnagar",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "402",
+   "type": "city",
+   "from": "Puna Canal",
+   "to": "Pandit Shyamji Krishna Verma Bridge",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "403",
+   "type": "city",
+   "from": "Amazia Amusement Park",
+   "to": "Sarthana Nature Park",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "410",
+   "type": "city",
+   "from": "Mota Varachha",
+   "to": "Mini Bazaar (loop)",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "504",
+   "type": "city",
+   "from": "Amazia Amusement Park",
+   "to": "Bhestan Garden",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "506",
+   "type": "city",
+   "from": "Sunrise Vidyalaya",
+   "to": "Vesu Gaam",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "658",
+   "type": "city",
+   "from": "Adajan G.S.R.T.C.",
+   "to": "Mora Char Rasta",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "706",
+   "type": "city",
+   "from": "V.N.S.G.U.",
+   "to": "Jahangirpura",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  },
+  {
+   "id": "716",
+   "type": "city",
+   "from": "Jahangirpura",
+   "to": "Vesu VIP Road Gail Colony",
+   "stops": [],
+   "loop": false,
+   "keyStationsOnly": false
+  }
+ ],
+ "service": {
+  "hours": {
+   "start": "06:00",
+   "end": "22:00",
+   "source": "Approximate, widely reported (Hi Surat guide, May 2026: ~6:00-6:30 to 20:00-22:00); varies by route"
+  },
+  "frequency": {
+   "peakMin": 5,
+   "peakMax": 10,
+   "offPeakMin": 10,
+   "offPeakMax": 20,
+   "source": "Hi Surat BRTS guide (May 2026)"
+  },
+  "fare": {
+   "min": 5,
+   "max": 25,
+   "note": "Distance-based stage fare, approx. Rs 5-25; 20% off in Sitilink app (reported Dec 2026)"
+  }
+ }
+}

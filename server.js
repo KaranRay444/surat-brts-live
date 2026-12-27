@@ -1,0 +1,63 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { busesOnRoute, istMinutes, serviceRunning, buildPath, haversineKm, fareEstimate } from './src/engine.js';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const data = JSON.parse(fs.readFileSync(path.join(root,'data/network.json'),'utf8'));
+const stationById = Object.fromEntries(data.stations.map(s=>[s.id,s]));
+const MIME={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
+
+function json(res,obj,code=200){res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(obj));}
+
+export function plan(fromId,toId){
+  const results=[];
+  for(const r of data.routes){
+    const i=r.stops.indexOf(fromId), j=r.stops.indexOf(toId);
+    if(i<0||j<0||i===j) continue;
+    const slice=r.stops.slice(Math.min(i,j),Math.max(i,j)+1).map(id=>stationById[id]);
+    const pathKm=buildPath(slice).totalKm;
+    results.push({route:r.id,from:stationById[fromId].name,to:stationById[toId].name,
+      direction:j>i?r.to:r.from,keyStationsBetween:Math.abs(j-i)-1,
+      approxKm:Math.round(pathKm*10)/10,
+      approxMinutes:Math.round(pathKm/18*60)+Math.abs(j-i),
+      fareEstimateInr:fareEstimate(pathKm),
+      note:'Estimate from key-station geometry; actual stops, time and fare may differ.'});
+  }
+  return results.sort((a,b)=>a.approxMinutes-b.approxMinutes);
+}
+
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://x');
+  if(url.pathname==='/api/routes') return json(res,{routes:data.routes,service:data.service});
+  if(url.pathname==='/api/stations') return json(res,{stations:data.stations});
+  if(url.pathname==='/api/status'){
+    const mins=istMinutes();
+    const buses=data.routes.filter(r=>r.type==='brts')
+      .flatMap(r=>busesOnRoute(r,stationById,mins))
+      .map(({path,...b})=>({...b,fromStation:b.fromStation.name,toStation:b.toStation.name,estimated:true}));
+    return json(res,{istMinutes:mins,serviceRunning:serviceRunning(mins),
+      estimatedBusCount:buses.length,buses,
+      disclaimer:'Estimated positions from frequency model — not live GPS.'});
+  }
+  if(url.pathname==='/api/plan'){
+    const f=url.searchParams.get('from'),t=url.searchParams.get('to');
+    if(!stationById[f]||!stationById[t]) return json(res,{error:'Unknown station id'},400);
+    return json(res,{options:plan(f,t)});
+  }
+  if(url.pathname==='/api/health') return json(res,{ok:true,routes:data.routes.length,stations:data.stations.length});
+  let file=url.pathname==='/'?'public/index.html':'public'+url.pathname;
+  if(url.pathname.startsWith('/src/')||url.pathname.startsWith('/data/')) file=url.pathname.slice(1);
+  const full=path.join(root,file);
+  if(!full.startsWith(root)||!fs.existsSync(full)||fs.statSync(full).isDirectory()){
+    res.writeHead(404,{'Content-Type':'text/plain'});return res.end('Not found');
+  }
+  res.writeHead(200,{'Content-Type':MIME[path.extname(full)]||'application/octet-stream'});
+  fs.createReadStream(full).pipe(res);
+});
+if(process.argv[1]===fileURLToPath(import.meta.url)){
+  const port=process.env.PORT||3000;
+  server.listen(port,()=>console.log('Surat BRTS Live on http://localhost:'+port));
+}
+export default server;
