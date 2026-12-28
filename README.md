@@ -99,3 +99,32 @@ No dependencies; Node >= 18.
 - If SMC/Sitilink ever publishes GTFS-realtime, plug it in behind the same
   interface and label those markers "Live GPS".
 - Android app wrapper once the web version is settled.
+
+## V2 rebuild (28 Dec 2026)
+
+Full visual rebuild after V1 read as tiny pills on straight lines:
+
+- Large top-view bus markers (route colour, white outline, route-number
+  badge) rotated to heading, moving smoothly along road geometry; zoom-tier
+  sizes (badge dots at city zoom, full buses when zoomed in), selected bus
+  gets a ring + label pill, non-selected routes dim.
+- Route lines follow real roads: `data/geometry.json` is OSRM routing
+  (routing.openstreetmap.de) over OpenStreetMap between verified station
+  coordinates, cached in-repo (`scripts/build-geometry.mjs`). Per leg, car
+  geometry unless it detours >35% vs the foot profile (one-way loops), then
+  foot geometry. Still a road-following approximation, not the exact
+  median busway.
+- Station pins: 51 of 52 key stations verified (OpenStreetMap / public
+  place listings, source recorded per station in `data/network.json`).
+  Someshwar Junction remains unpinned — no trustworthy coordinate found;
+  it is never guessed.
+- Leaflet 1.9.4 is vendored in `public/vendor/` (BSD-2, see LICENSE) so
+  the page has no CDN dependency. Map tiles: Esri World Dark Gray
+  (CARTO basemaps now require an API key).
+- Position model: departures every ~10 min peak / ~20 min off-peak
+  (conservative end of reported 5–10 / 10–20), ~20 km/h along geometry,
+  25 s dwell at key stations. `?t=09:00` previews another time of day
+  (labelled PREVIEW in the UI).
+- Layout inspired by [TrainRadar](https://github.com/CodeSarthak/trainradar)
+  (MIT) — clean-room reimplementation, no TrainRadar code, assets or
+  branding reused. Independent project, not affiliated with SMC/Sitilink.

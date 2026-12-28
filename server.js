@@ -7,6 +7,8 @@ import { busesOnRoute, istMinutes, serviceRunning, buildPath, haversineKm, fareE
 const root = path.dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(fs.readFileSync(path.join(root,'data/network.json'),'utf8'));
 const stationById = Object.fromEntries(data.stations.map(s=>[s.id,s]));
+let geometry={routes:{}};
+try{geometry=JSON.parse(fs.readFileSync(path.join(root,'data/geometry.json'),'utf8'));}catch{}
 const MIME={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 
 function json(res,obj,code=200){res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(obj));}
@@ -35,7 +37,7 @@ const server=http.createServer((req,res)=>{
   if(url.pathname==='/api/status'){
     const mins=istMinutes();
     const buses=data.routes.filter(r=>r.type==='brts')
-      .flatMap(r=>busesOnRoute(r,stationById,mins))
+      .flatMap(r=>busesOnRoute(r,stationById,mins,geometry.routes))
       .map(({path,...b})=>({...b,fromStation:b.fromStation.name,toStation:b.toStation.name,estimated:true}));
     return json(res,{istMinutes:mins,serviceRunning:serviceRunning(mins),
       estimatedBusCount:buses.length,buses,
@@ -47,7 +49,9 @@ const server=http.createServer((req,res)=>{
     return json(res,{options:plan(f,t)});
   }
   if(url.pathname==='/api/health') return json(res,{ok:true,routes:data.routes.length,stations:data.stations.length});
-  let file=url.pathname==='/'?'public/index.html':'public'+url.pathname;
+  const aliases={'/':'public/index.html','/network.json':'data/network.json',
+    '/geometry.json':'data/geometry.json','/engine.js':'src/engine.js'};
+  let file=aliases[url.pathname]||('public'+url.pathname);
   if(url.pathname.startsWith('/src/')||url.pathname.startsWith('/data/')) file=url.pathname.slice(1);
   const full=path.join(root,file);
   if(!full.startsWith(root)||!fs.existsSync(full)||fs.statSync(full).isDirectory()){

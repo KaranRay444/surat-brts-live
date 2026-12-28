@@ -3,106 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Surat BRTS Live — Sitilink bus map, routes and estimated positions</title>
-<meta name="description" content="Map of Surat BRTS and Sitilink city bus routes with stations, route details, journey planner and clearly-labelled estimated bus positions.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Surat BRTS Live — Sitilink buses on the map</title>
+<meta name="description" content="Trainradar-style live map of Surat BRTS and Sitilink buses: routes, stations, journey planner and clearly-labelled estimated bus positions.">
+<link rel="stylesheet" href="./vendor/leaflet.css">
 <style>
-:root{--bg:#0b1117;--panel:#111a23;--panel2:#16222e;--line:#22303e;--text:#e8eef4;--muted:#93a5b5;--accent:#e63b2e;--accent2:#ffb020;--ok:#2fbf71}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
-#map{position:absolute;inset:0;background:#0b1117}
-.leaflet-container{font-family:inherit}
-.topbar{position:absolute;top:0;left:0;right:0;z-index:1000;display:flex;gap:10px;align-items:center;padding:10px 12px;background:linear-gradient(180deg,rgba(8,13,18,.92),rgba(8,13,18,.55) 70%,transparent);pointer-events:none}
+:root{
+  --bg:#07111c; --panel:rgba(10,22,36,.92); --panel-solid:#0b1a2b; --card:#122539;
+  --card2:#162d45; --line:rgba(125,170,215,.16); --text:#eef5fc; --muted:#93a9bf;
+  --accent:#2f9bff; --accent2:#ffb020; --ok:#34d399; --warn:#fbbf24; --red:#ff4d4d;
+  --radius:20px; --shadow:0 18px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+#map{position:absolute;inset:0;background:#0a1622}
+.leaflet-container{font-family:inherit;background:#0a1622}
+.tiles-dark{filter:brightness(.72) contrast(1.08) saturate(.55)}
+.zoom-mini .station-label{display:none}
+.leaflet-control-attribution{background:rgba(7,17,28,.75)!important;color:#7d94ab!important;font-size:10px!important}
+.leaflet-control-attribution a{color:#9db8d2!important}
+
+/* ---------- top bar ---------- */
+.topbar{position:absolute;top:14px;left:14px;right:14px;z-index:1200;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
 .topbar>*{pointer-events:auto}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
-.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(230,59,46,.25);animation:pulse 2s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(230,59,46,.08)}}
-.brand small{display:block;font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.4px;text-transform:uppercase}
-.search{flex:1;max-width:460px;position:relative}
-.search input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(17,26,35,.94);color:var(--text);font-size:14px;outline:none}
+.brand{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:10px 14px 10px 11px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#ff5a3c,#e63b2e);
+  display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(230,59,46,.45)}
+.brand h1{font-family:system-ui,sans-serif;font-size:16.5px;font-weight:800;letter-spacing:.1px;line-height:1.1;white-space:nowrap}
+.brand small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-top:2px}
+.search{flex:1;max-width:480px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55}
+.search input{width:100%;padding:14px 16px 14px 42px;border-radius:16px;border:1px solid var(--line);
+  background:var(--panel);color:var(--text);font-size:14.5px;font-family:inherit;outline:none;
+  box-shadow:var(--shadow);backdrop-filter:blur(14px)}
 .search input:focus{border-color:var(--accent)}
-.results{position:absolute;top:48px;left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;max-height:50vh;overflow-y:auto}
-.results button{display:flex;justify-content:space-between;width:100%;padding:11px 14px;background:none;border:none;border-bottom:1px solid var(--line);color:var(--text);font-size:14px;cursor:pointer;text-align:left}
-.results button:hover{background:var(--panel2)}
-.results span{color:var(--muted);font-size:12px}
-.clock{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.clock b{font-size:16px}.clock small{display:block;color:var(--muted);font-size:11px}
-.statusbar{position:absolute;top:64px;left:12px;z-index:1000;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 24px)}
-.pill{background:rgba(17,26,35,.94);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600}
-.pill .live{color:var(--ok)}.pill .off{color:var(--accent2)}
-.pill.warn{border-color:#6b4d12;color:#ffd27a}
-.panel{position:absolute;z-index:1000;left:12px;top:108px;bottom:14px;width:340px;background:rgba(15,23,32,.96);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;backdrop-filter:blur(8px)}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;padding:12px;background:none;border:none;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
-.tabs button.active{color:var(--text);border-bottom-color:var(--accent)}
-.chips{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
-.chip{flex:none;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.search input::placeholder{color:#6f87a0}
+.results{position:absolute;top:56px;left:0;right:0;background:var(--panel-solid);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden;display:none;max-height:52vh;overflow-y:auto;box-shadow:var(--shadow)}
+.results button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;background:none;border:none;
+  border-bottom:1px solid var(--line);color:var(--text);font-size:14px;font-family:inherit;cursor:pointer;text-align:left}
+.results button:hover{background:var(--card)}
+.results .kind{margin-left:auto;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px;flex:none}
+.clockpill{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:11px 15px;box-shadow:var(--shadow);backdrop-filter:blur(14px);white-space:nowrap}
+.clockpill .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.18);animation:pulse 2s infinite}
+.clockpill .dot.off{background:var(--warn);box-shadow:0 0 0 4px rgba(251,191,36,.15)}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(52,211,153,.05)}}
+.clockpill b{font-size:16px;font-variant-numeric:tabular-nums}
+.clockpill small{color:var(--muted);font-size:11px;font-weight:600}
+
+/* ---------- status strip ---------- */
+.statusbar{position:absolute;top:82px;left:14px;z-index:1100;display:flex;gap:8px;flex-wrap:wrap;max-width:min(640px,calc(100% - 28px))}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.pill.warn{border-color:rgba(251,191,36,.45);color:#ffd97a}
+.pill button{background:none;border:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:0}
+
+/* ---------- panel ---------- */
+.panel{position:absolute;z-index:1150;left:14px;top:132px;bottom:14px;width:372px;max-width:calc(100vw - 28px);
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;
+  overflow:hidden;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.handle{display:none}
+.tabs{display:flex;gap:4px;padding:12px 12px 0}
+.tabs button{flex:1;padding:10px 6px;background:transparent;border:1px solid transparent;border-radius:12px;
+  color:var(--muted);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.tabs button.active{color:var(--text);background:var(--card);border-color:var(--line)}
+.chips{display:flex;gap:6px;padding:12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.list{overflow-y:auto;flex:1}
-.route-row{display:flex;gap:11px;align-items:center;width:100%;padding:11px 14px;background:none;border:none;border-bottom:1px solid rgba(34,48,62,.6);color:var(--text);cursor:pointer;text-align:left}
-.route-row:hover,.route-row.sel{background:var(--panel2)}
-.badge{flex:none;min-width:44px;text-align:center;padding:6px 4px;border-radius:8px;font-weight:800;font-size:14px;color:#fff}
+.list{overflow-y:auto;flex:1;min-height:0;padding:6px}
+.route-row{display:flex;gap:12px;align-items:center;width:100%;padding:11px 10px;background:none;border:none;
+  border-radius:14px;color:var(--text);cursor:pointer;text-align:left;font-family:inherit}
+.route-row:hover,.route-row.sel{background:var(--card)}
+.badge{flex:none;min-width:48px;text-align:center;padding:8px 5px;border-radius:10px;font-weight:800;
+  font-size:14.5px;color:#fff;letter-spacing:.2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .route-row .ends{flex:1;min-width:0}
-.route-row .ends b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.route-row .ends b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .route-row .ends small{color:var(--muted);font-size:12px}
-.route-row .cnt{color:var(--muted);font-size:12px;text-align:right}
-.route-row .cnt b{color:var(--text);font-size:14px;display:block}
-.detail{overflow-y:auto;flex:1;padding:16px;display:none}
+.route-row .cnt{color:var(--muted);font-size:10.5px;text-align:right;text-transform:uppercase;letter-spacing:.4px}
+.route-row .cnt b{color:var(--text);font-size:16px;display:block;letter-spacing:0}
+.section-label{padding:14px 12px 6px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- detail ---------- */
+.detail{overflow-y:auto;flex:1;min-height:0;padding:16px;display:none}
 .detail.open{display:block}
-.detail .head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
-.detail h2{font-size:17px;line-height:1.3}
-.detail .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.back{background:none;border:none;color:var(--accent);font-weight:700;cursor:pointer;font-size:13.5px;
+  font-family:inherit;padding:0 0 12px;display:inline-flex;gap:6px;align-items:center}
+.detail .head{display:flex;gap:12px;align-items:center}
+.detail h2{font-family:system-ui,sans-serif;font-size:19px;line-height:1.25;font-weight:800}
+.detail .sub{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.progress-wrap{margin:4px 0 16px}
+.progress-ends{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600}
+.progress-ends span:last-child{text-align:right}
+.progress-track{height:6px;border-radius:99px;background:#1d344d;margin:9px 0 7px;position:relative}
+.progress-fill{height:100%;border-radius:99px;background:var(--accent);position:relative;transition:width .3s linear}
+.progress-fill::after{content:"";position:absolute;right:-6px;top:50%;transform:translateY(-50%);
+  width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.statgrid{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.stat b{font-size:16.5px;font-variant-numeric:tabular-nums}
+.stat b .unit{font-size:11px;color:var(--muted);font-weight:600}
+.stat .next-name{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.fact{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.fact small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
 .fact b{font-size:14px}
-.timeline{margin:6px 0 14px}
-.tl-stop{display:flex;gap:11px;position:relative;padding:5px 0;font-size:13.5px;cursor:pointer}
-.tl-stop:before{content:"";position:absolute;left:5px;top:20px;bottom:-8px;width:2px;background:var(--line)}
-.tl-stop:last-child:before{display:none}
-.tl-stop i{flex:none;width:12px;height:12px;margin-top:3px;border-radius:50%;border:3px solid var(--muted);background:var(--panel);z-index:1}
-.tl-stop.major i{border-color:var(--accent)}
-.tl-stop small{color:var(--muted)}
-.btn{display:block;width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;text-align:center;text-decoration:none;margin-bottom:8px}
+.btnrow{display:flex;gap:8px;margin-bottom:12px}
+.btn{flex:1;display:block;padding:12px 8px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.note{font-size:12.5px;color:var(--muted);line-height:1.55;background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.25);border-radius:10px;padding:10px 12px;margin-bottom:12px}
-.plan{padding:14px;display:none;overflow-y:auto;flex:1}
+.btn.on{background:#0e3a5f;border-color:var(--accent);color:#bfe1ff}
+.note{font-size:12.5px;color:#c9d8e8;line-height:1.6;background:rgba(251,191,36,.08);
+  border:1px solid rgba(251,191,36,.28);border-radius:13px;padding:11px 13px;margin-bottom:14px}
+.note.blue{background:rgba(47,155,255,.08);border-color:rgba(47,155,255,.3)}
+.timeline{margin:4px 0 16px}
+.tl-stop{display:flex;gap:12px;position:relative;padding:6px 0;font-size:13.5px;cursor:pointer;align-items:flex-start}
+.tl-stop::before{content:"";position:absolute;left:6px;top:24px;bottom:-10px;width:2.5px;background:#27435f;border-radius:2px}
+.tl-stop:last-child::before{display:none}
+.tl-stop i{flex:none;width:15px;height:15px;margin-top:2px;border-radius:50%;border:3.5px solid #5b7a99;background:var(--panel-solid);z-index:1}
+.tl-stop.major i{border-color:var(--accent)}
+.tl-stop.passed{color:var(--muted)}
+.tl-stop.passed i{border-color:#3d5a76;background:#3d5a76}
+.tl-stop.next{font-weight:700}
+.tl-stop.next i{border-color:var(--ok);background:var(--ok);box-shadow:0 0 0 5px rgba(52,211,153,.18)}
+.tl-stop small{color:var(--muted);font-weight:400}
+.tl-stop .eta{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;flex:none}
+.plan{padding:16px;display:none;overflow-y:auto;flex:1;min-height:0}
 .plan.open{display:block}
-.plan label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
-.plan select{width:100%;margin:6px 0 12px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px}
-.plan-card{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px;font-size:13.5px;line-height:1.6}
+.plan label{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.plan select{width:100%;margin:7px 0 14px;padding:13px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:14.5px;font-family:inherit}
+.plan-card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px;margin-bottom:10px;font-size:13.5px;line-height:1.65}
 .plan-card b{font-size:15px}
-.back{background:none;border:none;color:var(--accent2);font-weight:700;cursor:pointer;font-size:13px;padding:0 0 10px}
-.foot{padding:10px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.5}
-.foot a{color:var(--accent2)}
-.bus-icon{background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;font-size:10px;font-weight:800;text-align:center;line-height:18px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.station-icon{background:#fff;border:3px solid var(--accent);border-radius:50%}
-.leaflet-popup-content-wrapper{background:var(--panel);color:var(--text);border-radius:12px}
-.leaflet-popup-tip{background:var(--panel)}
+.about p{font-size:13.5px;line-height:1.75;color:#c9d8e8;margin-bottom:12px}
+.about h2{font-family:system-ui,sans-serif;font-size:18px;margin-bottom:12px}
+.foot{padding:11px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.55}
+.foot a{color:var(--accent);text-decoration:none;font-weight:600}
+
+/* ---------- map markers ---------- */
+.bus-wrap{position:relative;width:56px;height:56px;pointer-events:none}
+.bus-rot{position:absolute;left:50%;top:44%;width:30px;height:46px;transform-origin:50% 50%;
+  filter:drop-shadow(0 5px 7px rgba(0,0,0,.6))}
+.bus-badge{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);min-width:26px;text-align:center;
+  padding:2.5px 6px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;line-height:1.25;
+  border:2px solid rgba(255,255,255,.92);box-shadow:0 3px 9px rgba(0,0,0,.55);letter-spacing:.2px}
+.bus-ring{position:absolute;left:50%;top:44%;width:52px;height:52px;border-radius:50%;
+  border:3px solid var(--accent);transform:translate(-50%,-50%);
+  box-shadow:0 0 0 5px rgba(47,155,255,.25),inset 0 0 0 2px rgba(255,255,255,.35);display:none}
+.bus-label{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);white-space:nowrap;display:none;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:800;padding:5px 11px;border-radius:99px;
+  box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.bus-wrap.selected .bus-ring{display:block}
+.bus-wrap.selected .bus-label{display:block}
+.bus-wrap.selected .bus-rot{width:36px;height:55px}
+.zoom-far .bus-rot{width:23px;height:36px}
+.zoom-far .bus-badge{font-size:9.5px;min-width:21px;padding:1.5px 4px;border-width:1.5px}
+.zoom-mini .bus-rot{display:none}
+.zoom-mini .bus-badge{bottom:auto;top:50%;transform:translate(-50%,-50%);min-width:19px;height:19px;
+  padding:0;font-size:8.5px;line-height:16px;border-width:1.8px}
+.zoom-mini .bus-wrap.selected .bus-rot{display:block;width:32px;height:50px}
+.zoom-mini .bus-wrap.selected .bus-badge{top:auto;bottom:-3px;transform:translateX(-50%);
+  min-width:26px;height:auto;padding:2.5px 6px;font-size:11px;line-height:1.25}
+.zoom-near .bus-rot{width:38px;height:58px}
+.zoom-near .bus-badge{font-size:12.5px}
+.station-dot{width:13px;height:13px;border-radius:50%;background:#fff;border:3.5px solid #e63b2e;
+  box-shadow:0 2px 7px rgba(0,0,0,.55)}
+.station-dot.minor{width:9px;height:9px;border-width:2.5px}
+.station-label{background:transparent!important;border:none!important;box-shadow:none!important;
+  color:#dbe9f7!important;font-size:11.5px;font-weight:700;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.8);padding:0!important}
+.station-label::before{display:none}
+.leaflet-popup-content-wrapper{background:var(--panel-solid);color:var(--text);border-radius:14px;border:1px solid var(--line)}
+.leaflet-popup-tip{background:var(--panel-solid)}
+.map-ctl{position:absolute;right:14px;bottom:26px;z-index:1100;display:flex;flex-direction:column;gap:8px}
+.map-ctl button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);
+  color:var(--text);font-size:19px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.map-ctl button:active{background:var(--card2)}
+
 @media(max-width:760px){
- .brand small{display:none}.clock small{display:none}
- .panel{left:0;right:0;top:auto;bottom:0;width:auto;height:46dvh;border-radius:18px 18px 0 0}
- .statusbar{top:60px}
+  .topbar{top:10px;left:10px;right:10px;flex-wrap:wrap}
+  .brand{padding:8px 11px 8px 8px}.brand .logo{width:31px;height:31px}
+  .brand h1{font-size:15px}.brand small{display:none}
+  .clockpill{padding:9px 12px}.clockpill small{display:none}
+  .search{order:3;flex-basis:100%;max-width:none}
+  .search input{padding:12px 14px 12px 40px}
+  .results{top:50px}
+  .statusbar{top:128px;left:10px}
+  .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-width:none;height:44dvh;
+    border-radius:22px 22px 0 0;border-bottom:none;transition:height .28s ease}
+  .panel.expanded{height:78dvh}
+  .panel.peek{height:118px}
+  .handle{display:block;padding:9px 0 3px;cursor:pointer;flex:none}
+  .handle::before{content:"";display:block;width:46px;height:5px;border-radius:99px;background:#3d5a76;margin:0 auto}
+  .map-ctl{bottom:auto;top:176px;right:10px}
+  .map-ctl button{width:40px;height:40px}
 }
 </style>
 </head>
 <body>
 <div id="map"></div>
+
 <header class="topbar">
-  <div class="brand"><span class="dot"></span><div>Surat BRTS Live<small>Sitilink bus radar</small></div></div>
+  <div class="brand">
+    <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M4 16.5V6.8C4 4.7 5.7 3 7.8 3h8.4C18.3 3 20 4.7 20 6.8v9.7c0 1.1-.9 2-2 2h-.6a2.4 2.4 0 0 1-4.8 0H11.4a2.4 2.4 0 0 1-4.8 0H6c-1.1 0-2-.9-2-2Z" fill="#fff"/><rect x="6" y="6" width="12" height="5" rx="1.2" fill="#e63b2e"/><circle cx="8.2" cy="14.6" r="1.5" fill="#e63b2e"/><circle cx="15.8" cy="14.6" r="1.5" fill="#e63b2e"/></svg></div>
+    <div><h1>Surat BRTS Live</h1><small>Sitilink bus radar</small></div>
+  </div>
   <div class="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#cfe2f2" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
     <input id="search" type="search" placeholder="Search route or station — try 17, Sachin, Kosad" autocomplete="off">
     <div class="results" id="results"></div>
   </div>
-  <div class="clock"><b id="clock">--:--:--</b><small>IST · Surat</small></div>
+  <div class="clockpill"><span class="dot" id="svcDot"></span><b id="clock">--:--</b><small id="clockSub">IST · Surat</small></div>
 </header>
+
 <div class="statusbar">
   <span class="pill" id="svcPill">Checking service…</span>
   <span class="pill warn">Estimated positions — not live GPS</span>
   <span class="pill" id="busCount"></span>
 </div>
 
-<aside class="panel">
+<aside class="panel" id="panel">
+  <div class="handle" id="handle" title="Expand panel"></div>
   <nav class="tabs">
     <button id="tabRoutes" class="active">Routes</button>
     <button id="tabPlan">Plan journey</button>
@@ -116,201 +241,472 @@ html,body{height:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI",Robot
   <div class="plan" id="planView">
     <label>From station</label><select id="planFrom"></select>
     <label>To station</label><select id="planTo"></select>
-    <button class="btn primary" id="planBtn">Find direct buses</button>
+    <button class="btn primary" id="planBtn" style="width:100%;margin-bottom:14px">Find direct buses</button>
     <div id="planOut"></div>
   </div>
-  <div class="plan" id="aboutView"></div>
-  <div class="foot">Real live tracking: <a href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app" target="_blank" rel="noopener">official Sitilink app</a> · <a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=Surat+Railway+Station" target="_blank" rel="noopener">Google Maps transit</a><br>Map © OpenStreetMap contributors</div>
+  <div class="plan about" id="aboutView"></div>
+  <div class="foot">Real live tracking: <a href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app" target="_blank" rel="noopener">official Sitilink app</a> · <a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=Surat+Railway+Station" target="_blank" rel="noopener">Google Maps transit</a><br>Map: Esri World Dark Gray · © OpenStreetMap contributors</div>
 </aside>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<div class="map-ctl">
+  <button id="zoomIn" title="Zoom in">+</button>
+  <button id="zoomOut" title="Zoom out">−</button>
+  <button id="fitBtn" title="Fit Surat" style="font-size:15px">◎</button>
+</div>
+
+<script src="./vendor/leaflet.js"></script>
 <script type="module">
-import {busesOnRoute,buildPath,istMinutes,serviceRunning,headwayMin,fareEstimate} from '/src/engine.js';
-const COLORS=['#e63b2e','#2fbf71','#3b82f6','#ffb020','#a855f7','#06b6d4','#f97316','#ec4899','#84cc16','#14b8a6','#f43f5e','#6366f1','#eab308','#22c55e','#0ea5e9','#d946ef','#fb7185','#34d399'];
-const map=L.map('map',{zoomControl:false}).setView([21.19,72.84],12);
-L.control.zoom({position:'bottomright'}).addTo(map);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO',maxZoom:19}).addTo(map);
 
-const [routesRes,stationsRes]=await Promise.all([fetch('/api/routes'),fetch('/api/stations')]);
-const {routes,service}=await routesRes.json();
-const {stations}=await stationsRes.json();
-const stById=Object.fromEntries(stations.map(s=>[s.id,s]));
-const brts=routes.filter(r=>r.type==='brts');
-const colorOf=r=>COLORS[brts.findIndex(x=>x.id===r.id)%COLORS.length]||'#93a5b5';
-let selected=null, filter='all';
-const lineLayer=L.layerGroup().addTo(map), stationLayer=L.layerGroup().addTo(map), busLayer=L.layerGroup().addTo(map);
+import { busesOnRoute, buildPath, istMinutes, serviceRunning, headwayMin, fareEstimate, AVG_SPEED_KMH } from './engine.js';
 
-function routePath(r){return buildPath(r.stops.map(id=>stById[id]).filter(Boolean));}
-function drawLines(){
-  lineLayer.clearLayers(); stationLayer.clearLayers();
-  for(const r of brts){
-    if(filter!=='all'&&filter!==r.id) continue;
-    const pts=routePath(r).pts.map(s=>[s.lat,s.lon]);
-    if(pts.length<2) continue;
-    const dim=selected&&selected!==r.id;
-    L.polyline(pts,{color:colorOf(r),weight:selected===r.id?6:4,opacity:dim?0.15:0.85})
-      .on('click',()=>selectRoute(r.id)).addTo(lineLayer);
-  }
-  const shown=new Set();
-  for(const r of brts){ if(filter!=='all'&&filter!==r.id) continue;
-    for(const id of r.stops){ if(shown.has(id)) continue; shown.add(id);
-      const s=stById[id]; if(!s||s.lat==null) continue;
-      L.marker([s.lat,s.lon],{icon:L.divIcon({className:'',html:'<div class="station-icon" style="width:11px;height:11px"></div>',iconSize:[11,11]})})
-        .on('click',()=>selectStation(s)).addTo(stationLayer);
-    }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#ff5a3c','#2f9bff','#ffb020','#34d399','#a78bfa','#f472b6','#22d3ee','#facc15','#fb7185','#4ade80','#60a5fa','#e879f9','#f97316','#2dd4bf','#f43f5e','#84cc16','#38bdf8','#fbbf24','#c084fc','#4ade80'];
+const colorOf = {}; let ci = 0;
+
+// Preview time (?t=09:00) for demos / off-hours viewing; labelled in UI.
+const tParam = new URLSearchParams(location.search).get('t');
+let previewMin = null;
+if (tParam && /^\d{1,2}:\d{2}$/.test(tParam)) { const [h,m] = tParam.split(':').map(Number); previewMin = h*60+m; }
+const nowMin = () => previewMin != null ? previewMin + (Date.now() - previewStart)/60000 : istMinutes();
+const previewStart = Date.now();
+const fmtClock = min => { min = ((min % 1440) + 1440) % 1440; let h = Math.floor(min/60), m = Math.floor(min%60);
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${String(m).padStart(2,'0')} ${ap}`; };
+const etaRange = sec => { const m = sec/60; if (m < 1.5) return 'under 2 min';
+  return `${Math.max(1,Math.round(m*0.8))}–${Math.round(m*1.25)+1} min`; };
+
+const map = L.map('map', { zoomControl:false, attributionControl:true, minZoom:10, maxZoom:17,
+  zoomSnap:.25, wheelPxPerZoomLevel:90 });
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom:16, className:'tiles-dark', attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors' }).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+  { maxZoom:16 }).addTo(map);
+map.setView([21.198,72.852], innerWidth>760?12.05:11.6);
+$('zoomIn').onclick = () => map.zoomIn();
+$('zoomOut').onclick = () => map.zoomOut();
+$('fitBtn').onclick = () => { follow = false; map.setView([21.198,72.852], innerWidth>760?12.05:11.6); };
+function zoomClass(){ const z = map.getZoom();
+  document.body.classList.toggle('zoom-mini', z < 12.25);
+  document.body.classList.toggle('zoom-far', z >= 12.25 && z < 13.25);
+  document.body.classList.toggle('zoom-near', z >= 13.75); }
+map.on('zoomend', zoomClass); zoomClass();
+
+let data, geometry, byId = {}, brts = [], city = [];
+let filter = 'all', selectedRoute = null, selectedBusKey = null, follow = false;
+const routeLines = {}, stationMarkers = {}, busMarkers = new Map();
+let currentBuses = [];
+
+function busSvg(color){
+  return `<svg viewBox="0 0 30 46" width="100%" height="100%">
+    <rect x="2.5" y="1.5" width="25" height="43" rx="7" fill="${color}" stroke="#fff" stroke-width="2.4"/>
+    <path d="M5 10 Q15 3.5 25 10 L25 14 L5 14 Z" fill="#0b1a2b" opacity=".92"/>
+    <rect x="7" y="18" width="16" height="15" rx="3" fill="rgba(255,255,255,.28)"/>
+    <rect x="9.5" y="21" width="11" height="9" rx="2" fill="rgba(11,26,43,.35)"/>
+    <path d="M5 38 Q15 43 25 38 L25 41 Q15 45.5 5 41 Z" fill="#0b1a2b" opacity=".75"/>
+    <circle cx="7.5" cy="7.5" r="1.9" fill="#fff6c9"/><circle cx="22.5" cy="7.5" r="1.9" fill="#fff6c9"/>
+    <rect x="0" y="10" width="3" height="7" rx="1.5" fill="#101c2a"/><rect x="27" y="10" width="3" height="7" rx="1.5" fill="#101c2a"/>
+    <rect x="0" y="31" width="3" height="7" rx="1.5" fill="#101c2a"/><rect x="27" y="31" width="3" height="7" rx="1.5" fill="#101c2a"/>
+  </svg>`;
+}
+function busIcon(route){
+  const c = colorOf[route.id];
+  return L.divIcon({ className:'', iconSize:[56,56], iconAnchor:[28,25],
+    html:`<div class="bus-wrap"><div class="bus-ring"></div>
+      <div class="bus-label"></div>
+      <div class="bus-rot">${busSvg(c)}</div>
+      <div class="bus-badge" style="background:${c}">${esc(route.id)}</div></div>` });
+}
+
+async function init(){
+  [data, geometry] = await Promise.all([
+    fetch('./network.json').then(r => r.json()),
+    fetch('./geometry.json').then(r => r.ok ? r.json() : {routes:{}}).catch(() => ({routes:{}}))]);
+  byId = Object.fromEntries(data.stations.map(s => [s.id, s]));
+  brts = data.routes.filter(r => r.type === 'brts');
+  city = data.routes.filter(r => r.type === 'city');
+  brts.forEach(r => colorOf[r.id] = COLORS[ci++ % COLORS.length]);
+  drawRoutes(); drawStations(); renderChips(); renderList(); renderPlan(); renderAbout();
+  tick(); setInterval(tick, 1000);
+  requestAnimationFrame(animate);
+  const q = new URLSearchParams(location.search);
+  if (q.get('route')) selectRoute(q.get('route'), true);
+}
+function routeLatLngs(route){
+  const g = geometry.routes?.[route.id];
+  if (g?.coords?.length > 1) return g.coords;
+  return route.stops.map(id => byId[id]).filter(s => s?.lat != null).map(s => [s.lat, s.lon]);
+}
+function drawRoutes(){
+  for (const r of brts){
+    const pts = routeLatLngs(r); if (pts.length < 2) continue;
+    const casing = L.polyline(pts, { color:'#ffffff', weight:6, opacity:.16, lineJoin:'round' }).addTo(map);
+    const line = L.polyline(pts, { color:colorOf[r.id], weight:3.4, opacity:.85, lineJoin:'round' }).addTo(map);
+    line.on('click', () => selectRoute(r.id));
+    casing.on('click', () => selectRoute(r.id));
+    routeLines[r.id] = { line, casing };
   }
 }
-function fmtEta(sec){const m=sec/60;return m<1?'arriving':`${Math.max(1,Math.floor(m))}–${Math.ceil(m)+1} min`;}
-function drawBuses(){
-  const mins=istMinutes(), running=serviceRunning(mins);
-  document.getElementById('svcPill').innerHTML=running
-    ?'<span class="live">●</span> Service running (approx. 6:00–22:00)'
-    :'<span class="off">●</span> Service likely ended — starts approx. 6:00 AM';
-  busLayer.clearLayers(); let count=0;
-  if(running) for(const r of brts){
-    if(filter!=='all'&&filter!==r.id) continue;
-    if(selected&&selected!==r.id) continue;
-    for(const b of busesOnRoute(r,stById,mins)){
-      count++;
-      L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:`<div class="bus-icon" style="background:${colorOf(r)};min-width:30px;height:20px;padding:0 4px">${r.id}</div>`,iconSize:[34,20],iconAnchor:[17,10]})})
-        .bindPopup(`<b>Route ${r.id}</b> → ${b.destination}<br>Next: ${b.dwelling?b.toStation.name+' (at station)':b.toStation.name+' · est. '+fmtEta(b.etaNextSec)}<br><small>Estimated position — not live GPS</small>`)
-        .on('click',()=>selectRoute(r.id)).addTo(busLayer);
-    }
+function drawStations(){
+  const major = new Set();
+  brts.forEach(r => { major.add(r.stops[0]); major.add(r.stops[r.stops.length-1]); });
+  for (const s of data.stations){
+    if (s.lat == null) continue;
+    const isMajor = major.has(s.id);
+    const m = L.marker([s.lat, s.lon], { icon: L.divIcon({ className:'',
+      iconSize:[13,13], iconAnchor:[6.5,6.5],
+      html:`<div class="station-dot${isMajor?'':' minor'}"></div>` }), zIndexOffset: 500 }).addTo(map);
+    if (isMajor) m.bindTooltip(s.name, { permanent:true, direction:'top', offset:[0,-9], className:'station-label' });
+    m.on('click', () => showStation(s.id));
+    stationMarkers[s.id] = m;
   }
-  document.getElementById('busCount').textContent=running?`~${count} buses estimated on road`:'0 buses';
-  document.querySelectorAll('[data-buscount]').forEach(el=>{
-    const r=brts.find(x=>x.id===el.dataset.buscount);
-    el.textContent=running?busesOnRoute(r,stById,mins).length:0;
+}
+function visibleRoutes(){
+  if (filter === 'all') return brts;
+  if (filter === 'city') return [];
+  return brts.filter(r => r.id === filter);
+}
+function computeBuses(min){
+  if (!serviceRunning(min)) return [];
+  return visibleRoutes().flatMap(r => busesOnRoute(r, byId, min, geometry.routes));
+}
+let lastBusCompute = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  if (now - lastBusCompute < 120) return;
+  lastBusCompute = now;
+  const min = nowMin();
+  currentBuses = computeBuses(min);
+  syncBusMarkers();
+  if (follow && selectedBusKey){
+    const b = currentBuses.find(x => busKey(x) === selectedBusKey);
+    if (b) map.panTo([b.lat, b.lon], { animate:true, duration:.12 });
+  }
+}
+const busKey = b => `${b.routeId}|${b.direction}|${b.departedMin}`;
+function syncBusMarkers(){
+  const seen = new Set();
+  for (const b of currentBuses){
+    const key = busKey(b); seen.add(key);
+    let entry = busMarkers.get(key);
+    if (!entry){
+      const route = brts.find(r => r.id === b.routeId);
+      const marker = L.marker([b.lat, b.lon], { icon: busIcon(route), zIndexOffset: 900 }).addTo(map);
+      marker.on('click', () => selectBus(key));
+      entry = { marker, el:null, rot:null, wrap:null, label:null };
+      busMarkers.set(key, entry);
+    }
+    entry.marker.setLatLng([b.lat, b.lon]);
+    if (!entry.rot){
+      const el = entry.marker.getElement();
+      if (el){ entry.wrap = el.querySelector('.bus-wrap');
+        entry.rot = el.querySelector('.bus-rot'); entry.label = el.querySelector('.bus-label'); }
+    }
+    if (entry.rot) entry.rot.style.transform = `translate(-50%,-50%) rotate(${b.heading}deg)`;
+    const sel = key === selectedBusKey;
+    if (entry.wrap) entry.wrap.style.opacity =
+      (selectedRoute && b.routeId !== selectedRoute) ? .22 : 1;
+    if (entry.wrap && entry.wrap.classList.contains('selected') !== sel)
+      entry.wrap.classList.toggle('selected', sel);
+    entry.marker.setZIndexOffset(sel ? 2000 : 900);
+    if (sel && entry.label)
+      entry.label.textContent = `${b.routeId} → ${b.destination} · ${b.dwelling ? 'at ' + b.toStation.name : 'next ' + b.toStation.name + ' ' + etaRange(b.etaNextSec)}`;
+  }
+  for (const [key, entry] of busMarkers)
+    if (!seen.has(key)){ entry.marker.remove(); busMarkers.delete(key); }
+}
+function tick(){
+  const min = nowMin(), running = serviceRunning(min);
+  $('clock').textContent = fmtClock(min);
+  $('clockSub').textContent = previewMin != null ? 'PREVIEW time' : 'IST · Surat';
+  $('svcDot').className = 'dot' + (running ? '' : ' off');
+  $('svcPill').innerHTML = running
+    ? `🟢 BRTS running · every ~${headwayMin(min)} min (est.)`
+    : `🌙 Service over for today — buses ~6 AM–10 PM <button id="previewBtn">Preview 9 AM</button>`;
+  const pb = $('previewBtn');
+  if (pb) pb.onclick = () => { previewMin = 540; previewStart = Date.now(); tick(); };
+  const n = currentBuses.length;
+  $('busCount').textContent = running ? `🚌 ~${n} buses on map (estimated)` : 'No buses to estimate right now';
+  if (selectedBusKey) refreshBusDetail();
+  renderCounts();
+}
+function renderCounts(){
+  const counts = {};
+  currentBuses.forEach(b => counts[b.routeId] = (counts[b.routeId] || 0) + 1);
+  document.querySelectorAll('[data-count]').forEach(el =>
+    el.textContent = counts[el.dataset.count] || 0);
+}
+function renderChips(){
+  const chips = [{id:'all',label:'All BRTS'}, ...brts.map(r => ({id:r.id,label:r.id})), {id:'city',label:'City bus list'}];
+  $('chips').innerHTML = chips.map(c =>
+    `<button class="chip${filter===c.id?' active':''}" data-chip="${esc(c.id)}">${esc(c.label)}</button>`).join('');
+  $('chips').querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
+    filter = b.dataset.chip; renderChips(); renderList();
+    if (filter !== 'all' && filter !== 'city') selectRoute(filter);
+    else { selectedRoute = null; styleLines(); hideDetail(); }
   });
 }
-// chips + list
-const chipsEl=document.getElementById('chips');
-chipsEl.innerHTML=['all',...brts.map(r=>r.id)].map(id=>
- `<button class="chip ${id==='all'?'active':''}" data-chip="${id}">${id==='all'?'All BRTS':id}</button>`).join('');
-chipsEl.onclick=e=>{const id=e.target.dataset.chip;if(!id)return;filter=id;selected=id==='all'?null:id;
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.chip===id));
-  closeDetail();drawLines();drawBuses();};
-const listEl=document.getElementById('routeList');
+function styleLines(){
+  for (const r of brts){
+    const { line, casing } = routeLines[r.id] || {}; if (!line) continue;
+    const dim = selectedRoute && selectedRoute !== r.id;
+    line.setStyle({ weight: selectedRoute === r.id ? 6 : 3.4, opacity: dim ? .14 : .9 });
+    casing.setStyle({ weight: selectedRoute === r.id ? 11 : 6, opacity: dim ? .04 : .16 });
+  }
+  document.querySelectorAll('.route-row').forEach(el =>
+    el.classList.toggle('sel', el.dataset.route === selectedRoute));
+}
+function routeRow(r, cityBus){
+  const a = byId[r.stops[0]]?.name || r.from || '', b = byId[r.stops[r.stops.length-1]]?.name || r.to || '';
+  return `<button class="route-row" data-route="${esc(r.id)}">
+    <span class="badge" style="background:${cityBus ? '#475e75' : colorOf[r.id]}">${esc(r.id)}</span>
+    <span class="ends"><b>${esc(a)} → ${esc(b)}</b>
+    <small>${cityBus ? 'City bus · endpoints only, no live estimate' : `${r.stops.length} key stations${r.loop ? ' · circular' : ''}`}</small></span>
+    ${cityBus ? '' : `<span class="cnt"><b data-count="${esc(r.id)}">0</b>buses est.</span>`}
+  </button>`;
+}
 function renderList(){
-  listEl.innerHTML=routes.map(r=>`
-   <button class="route-row ${selected===r.id?'sel':''}" data-route="${r.id}">
-     <span class="badge" style="background:${r.type==='brts'?colorOf(r):'#33475c'}">${r.id}</span>
-     <span class="ends"><b>${r.from} → ${r.to}</b><small>${r.type==='brts'?'BRTS corridor':'Sitilink city bus'}</small></span>
-     ${r.type==='brts'?`<span class="cnt"><b data-buscount="${r.id}">–</b>est. buses</span>`:''}
-   </button>`).join('');
+  if (filter === 'city'){
+    $('routeList').innerHTML = `<div class="section-label">Sitilink city buses — endpoints only</div>` +
+      city.map(r => routeRow(r, true)).join('') +
+      `<div style="padding:12px"><div class="note blue">City-bus stop lists and timings are not published in a usable feed, so these routes are listed for reference only — no estimated positions are drawn for them. Use the official Sitilink app for city-bus live tracking.</div></div>`;
+  } else {
+    $('routeList').innerHTML = `<div class="section-label">${filter === 'all' ? 'All BRTS routes — tap a route or a bus' : 'Route ' + esc(filter)}</div>` +
+      visibleRoutes().map(r => routeRow(r)).join('');
+  }
+  $('routeList').querySelectorAll('[data-route]').forEach(el =>
+    el.onclick = () => selectRoute(el.dataset.route));
+  renderCounts(); styleLines();
 }
-listEl.onclick=e=>{const b=e.target.closest('[data-route]');if(b)selectRoute(b.dataset.route);};
-const detailEl=document.getElementById('detail');
-function closeDetail(){detailEl.classList.remove('open');listEl.style.display='';}
-function selectRoute(id){
-  const r=routes.find(x=>x.id===id); if(!r)return; selected=id;
-  const path=r.stops.length?routePath(r):null;
-  const mins=istMinutes(), hw=headwayMin(mins);
-  const stopsHtml=r.stops.length?`<div class="timeline">${r.stops.map((sid,i)=>{
-      const s=stById[sid];return `<div class="tl-stop ${i===0||i===r.stops.length-1?'major':''}" data-station="${sid}"><i></i><div>${s.name}${s.lat==null?' <small>(no map pin — coordinate not in OSM)</small>':''}</div></div>`;}).join('')}</div>
-    <div class="note">Key stations only — BRTS has 148 stations in total, buses stop at more stations than shown. Line follows key-station geometry, not the exact road.</div>`
-    :'<div class="note">City bus route — station list not yet mapped. Use Google Maps transit for live stops and arrivals.</div>';
-  detailEl.innerHTML=`
-    <button class="back" id="backBtn">← All routes</button>
-    <div class="head"><span class="badge" style="background:${r.type==='brts'?colorOf(r):'#33475c'};font-size:17px;min-width:54px">${r.id}</span>
-    <h2>${r.from} → ${r.to}</h2></div>
-    <div class="sub">${r.type==='brts'?'BRTS corridor':'Sitilink city bus'} · Surat Sitilink</div>
-    <div class="facts">
-      <div class="fact"><small>Frequency now (est.)</small><b>Every ~${hw} min</b></div>
-      <div class="fact"><small>Service hours</small><b>~6:00 AM – 10:00 PM</b></div>
-      ${path&&path.totalKm?`<div class="fact"><small>Key-station distance</small><b>~${path.totalKm.toFixed(1)} km</b></div>
-      <div class="fact"><small>Fare (approx.)</small><b>₹5 – ₹${fareEstimate(path.totalKm)}</b></div>`:''}
-    </div>
-    <div class="note">Bus markers are <b>estimated positions</b> from the usual frequency (peak 5–10 min, off-peak 10–20 min) — Surat BRTS has no public live GPS feed. For real live arrivals use the official Sitilink app or Google Maps.</div>
-    ${stopsHtml}
-    <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${encodeURIComponent(r.from+', Surat')}&destination=${encodeURIComponent(r.to+', Surat')}">Live directions on Google Maps</a>
-    <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app">Official Sitilink app (live tracking)</a>`;
-  detailEl.classList.add('open'); listEl.style.display='none';
-  document.getElementById('backBtn').onclick=()=>{selected=null;closeDetail();drawLines();drawBuses();renderList();};
-  detailEl.querySelectorAll('[data-station]').forEach(el=>el.onclick=()=>selectStation(stById[el.dataset.station]));
-  if(path&&path.pts.length) map.fitBounds(path.pts.map(s=>[s.lat,s.lon]),{padding:[60,60]});
-  drawLines();drawBuses();renderList();
+function showDetail(html){
+  $('detail').innerHTML = html; $('detail').classList.add('open');
+  $('routeList').style.display = 'none'; $('chips').style.display = 'none';
+  $('detail').scrollTop = 0;
+  if (innerWidth <= 760) $('panel').classList.add('expanded');
 }
-function selectStation(s){
-  if(!s) return;
-  const serving=brts.filter(r=>r.stops.includes(s.id));
-  const mins=istMinutes();
-  detailEl.innerHTML=`
-    <button class="back" id="backBtn">← All routes</button>
-    <h2 style="margin-bottom:4px">${s.name}</h2>
-    <div class="sub">BRTS station · ${serving.length} route${serving.length===1?'':'s'} shown here</div>
-    ${serving.map(r=>`<button class="route-row" data-route="${r.id}" style="border:1px solid var(--line);border-radius:11px;margin-bottom:8px">
-      <span class="badge" style="background:${colorOf(r)}">${r.id}</span>
-      <span class="ends"><b>${r.from} → ${r.to}</b><small>Next bus est. every ~${headwayMin(mins)} min</small></span></button>`).join('')}
-    <div class="note">Next-bus timing is an estimate from usual frequency, not live GPS.</div>
-    <a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.name+' BRTS station Surat')}">Open in Google Maps (live arrivals)</a>`;
-  detailEl.classList.add('open'); listEl.style.display='none';
-  document.getElementById('backBtn').onclick=()=>{closeDetail();};
-  detailEl.querySelectorAll('[data-route]').forEach(el=>el.onclick=()=>selectRoute(el.dataset.route));
-  if(s.lat!=null) map.flyTo([s.lat,s.lon],14);
+function hideDetail(){
+  $('detail').classList.remove('open'); $('detail').innerHTML = '';
+  $('routeList').style.display = ''; $('chips').style.display = '';
+  selectedBusKey = null; follow = false;
+  if (innerWidth <= 760) $('panel').classList.remove('expanded');
 }
-// search
-const searchEl=document.getElementById('search'), resultsEl=document.getElementById('results');
-searchEl.oninput=()=>{
-  const q=searchEl.value.trim().toLowerCase();
-  if(q.length<1){resultsEl.style.display='none';return;}
-  const rs=routes.filter(r=>r.id.toLowerCase().includes(q)||r.from.toLowerCase().includes(q)||r.to.toLowerCase().includes(q)).slice(0,6);
-  const ss=stations.filter(s=>s.name.toLowerCase().includes(q)).slice(0,6);
-  resultsEl.innerHTML=
-    rs.map(r=>`<button data-r="${r.id}">Route ${r.id} · ${r.from} → ${r.to}<span>${r.type}</span></button>`).join('')+
-    ss.map(s=>`<button data-s="${s.id}">${s.name}<span>station</span></button>`).join('')||
-    '<button>No match found</button>';
-  resultsEl.style.display='block';
-  resultsEl.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{resultsEl.style.display='none';selectRoute(b.dataset.r);});
-  resultsEl.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{resultsEl.style.display='none';selectStation(stById[b.dataset.s]);});
-};
-document.addEventListener('click',e=>{if(!e.target.closest('.search'))resultsEl.style.display='none';});
-// tabs
-const views={tabRoutes:'routesView',tabPlan:'planView',tabAbout:'aboutView'};
-for(const [tab,view] of Object.entries(views)){
-  document.getElementById(tab).onclick=()=>{
-    for(const [t,v] of Object.entries(views)){
-      document.getElementById(t).classList.toggle('active',t===tab);
-      const el=document.getElementById(v);
-      el.style.display=v===view?(v==='routesView'?'flex':'block'):'none';
-      if(v!=='routesView') el.classList.toggle('open',v===view);
+function backBtn(){ return `<button class="back" id="backBtn">← All routes</button>`; }
+function wireBack(){ const b = $('backBtn'); if (b) b.onclick = () => {
+  selectedRoute = null; filter = 'all'; renderChips(); renderList(); styleLines(); hideDetail(); }; }
+function timelineHtml(stops, bus){
+  const nextIdx = bus ? bus.segIndex + (bus.dwelling ? 0 : 1) : -1;
+  return `<div class="timeline">` + stops.map((s, i) => {
+    const cls = bus ? (i < nextIdx ? 'passed' : i === nextIdx ? 'next' : '') : (i === 0 || i === stops.length-1 ? 'major' : '');
+    let eta = '';
+    if (bus && i >= nextIdx){
+      const seg = bus.path.segs[i-1];
+      if (i === nextIdx && bus.dwelling) eta = 'bus here (est.)';
+      else if (seg) eta = etaRange(seg.endSec - bus.elapsedSec);
     }
+    return `<div class="tl-stop ${cls}" data-station="${esc(s.id)}"><i></i>
+      <span>${esc(s.name)}${s.lat == null ? ' <small>· pin unverified</small>' : ''}</span>
+      <span class="eta">${esc(eta)}</span></div>`;
+  }).join('') + `</div>`;
+}
+function wireTimeline(){
+  document.querySelectorAll('[data-station]').forEach(el =>
+    el.onclick = () => showStation(el.dataset.station));
+}
+function selectRoute(id, silent){
+  const r = brts.find(x => x.id === id) || city.find(x => x.id === id);
+  if (!r) return;
+  selectedRoute = r.type === 'brts' ? id : null; selectedBusKey = null; follow = false;
+  styleLines();
+  const stops = r.stops.map(s => byId[s]).filter(Boolean);
+  const g = geometry.routes?.[id];
+  const path = r.type === 'brts' ? buildPath(stops, g) : null;
+  const min = nowMin();
+  const n = currentBuses.filter(b => b.routeId === id).length;
+  showDetail(`${backBtn()}
+    <div class="head"><span class="badge" style="background:${r.type==='brts' ? colorOf[id] : '#475e75'};min-width:58px;font-size:17px;padding:11px 6px">${esc(id)}</span>
+    <h2>${esc(stops[0]?.name || r.from)} → ${esc(stops[stops.length-1]?.name || r.to)}</h2></div>
+    <p class="sub">${r.type === 'brts' ? `BRTS corridor${r.loop ? ' · circular route' : ''} · key stations shown` : 'Sitilink city bus · endpoints only'}</p>
+    ${r.type === 'brts' ? `<div class="facts">
+      <div class="fact"><small>Buses on map (est.)</small><b>${serviceRunning(min) ? n : '—'}</b></div>
+      <div class="fact"><small>Frequency (reported)</small><b>5–10 min peak</b></div>
+      <div class="fact"><small>Key-station distance</small><b>~${path.totalKm.toFixed(1)} km</b></div>
+      <div class="fact"><small>Full ride (est.)</small><b>~${Math.round(path.totalSec/60)} min</b></div>
+    </div>
+    <div class="note">Tap any moving bus on this route for its next station and ETA. Positions are estimated from reported frequency — not live GPS.</div>` :
+    `<div class="note blue">No estimated positions for city buses — stop lists and timings are not published in a usable feed. Live tracking is in the official Sitilink app.</div>`}
+    <div class="section-label" style="padding-left:0">Key stations</div>
+    ${timelineHtml(stops, null)}`);
+  wireBack(); wireTimeline();
+  if (!silent && r.type === 'brts'){
+    const pts = routeLatLngs(r);
+    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(.12));
+  }
+}
+function selectBus(key){
+  selectedBusKey = key;
+  const b = currentBuses.find(x => busKey(x) === key);
+  if (!b) return;
+  selectedRoute = b.routeId; styleLines();
+  renderBusDetail(b);
+  if (map.getZoom() < 13) map.flyTo([b.lat, b.lon], 13.5, { duration:.7 });
+}
+function renderBusDetail(b){
+  const route = brts.find(r => r.id === b.routeId);
+  const stops = b.path.pts;
+  const pct = Math.min(100, b.progressKm / b.totalKm * 100);
+  showDetail(`${backBtn()}
+    <div class="head"><span class="badge" style="background:${colorOf[b.routeId]};min-width:58px;font-size:17px;padding:11px 6px">${esc(b.routeId)}</span>
+    <h2>Bus to ${esc(b.destination)}</h2></div>
+    <p class="sub">Estimated position · departed ${esc(b.origin)} ~${fmtClock(b.departedMin)} · not live GPS</p>
+    <div class="progress-wrap">
+      <div class="progress-ends"><span>${esc(b.origin)}</span><span>${esc(b.destination)}</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill" style="width:${pct}%"></div></div>
+      <div class="progress-meta"><span id="progKm">${b.progressKm.toFixed(1)} of ~${b.totalKm.toFixed(1)} km</span>
+      <span id="progEta">${Math.round(pct)}% of ride</span></div>
+    </div>
+    <div class="statgrid">
+      <div class="stat"><small>Speed (model)</small><b>${b.dwelling ? '0' : AVG_SPEED_KMH}<span class="unit"> km/h</span></b></div>
+      <div class="stat"><small>${b.dwelling ? 'At station (est.)' : 'Next station'}</small><b class="next-name" id="nextName">${esc(b.toStation.name)}</b></div>
+      <div class="stat"><small>ETA (est.)</small><b id="nextEta">${b.dwelling ? 'now' : etaRange(b.etaNextSec)}</b></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary${follow ? ' on' : ''}" id="followBtn">${follow ? 'Following bus ✓' : 'Follow bus'}</button>
+      <button class="btn" id="routeBtn">Route ${esc(b.routeId)}</button>
+    </div>
+    <div class="btnrow">
+      <a class="btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app">Official Sitilink app</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(b.destination + ' BRTS Surat')}">Google Maps</a>
+    </div>
+    <div class="note">This bus is placed by a timetable-frequency model along the road corridor. The real bus can be a few minutes ahead or behind. For exact live location, use the official Sitilink app.</div>
+    <div class="section-label" style="padding-left:0">Stops on this ride</div>
+    <div id="busTimeline">${timelineHtml(stops, b)}</div>`);
+  wireBack(); wireTimeline();
+  $('followBtn').onclick = () => { follow = !follow;
+    $('followBtn').textContent = follow ? 'Following bus ✓' : 'Follow bus';
+    $('followBtn').classList.toggle('on', follow); };
+  $('routeBtn').onclick = () => selectRoute(b.routeId);
+}
+function refreshBusDetail(){
+  const b = currentBuses.find(x => busKey(x) === selectedBusKey);
+  if (!b || !$('progFill')) return;
+  const pct = Math.min(100, b.progressKm / b.totalKm * 100);
+  $('progFill').style.width = pct + '%';
+  $('progKm').textContent = `${b.progressKm.toFixed(1)} of ~${b.totalKm.toFixed(1)} km`;
+  $('progEta').textContent = `${Math.round(pct)}% of ride`;
+  $('nextName').textContent = b.toStation.name;
+  $('nextEta').textContent = b.dwelling ? 'now' : etaRange(b.etaNextSec);
+  const tl = $('busTimeline');
+  if (tl){ tl.innerHTML = timelineHtml(b.path.pts, b); wireTimeline(); }
+}
+function showStation(id){
+  const s = byId[id]; if (!s) return;
+  const routes = brts.filter(r => r.stops.includes(id));
+  const min = nowMin();
+  const arriving = currentBuses.filter(b => b.toStation.id === id)
+    .sort((a,b) => a.etaNextSec - b.etaNextSec).slice(0, 6);
+  showDetail(`${backBtn()}
+    <div class="head"><span class="badge" style="background:#e63b2e;min-width:52px">BRTS</span>
+    <h2>${esc(s.name)}</h2></div>
+    <p class="sub">${s.lat != null ? 'Station pin verified from public listings' : 'Exact pin not verified yet — shown in route lists only'}</p>
+    <div class="section-label" style="padding-left:0">Routes here</div>
+    ${routes.map(r => routeRow(r)).join('') || '<p class="sub">No BRTS route in current data.</p>'}
+    <div class="section-label" style="padding-left:0">Next estimated arrivals</div>
+    ${serviceRunning(min) && arriving.length ? arriving.map(b =>
+      `<button class="route-row" data-bus="${esc(busKey(b))}">
+        <span class="badge" style="background:${colorOf[b.routeId]}">${esc(b.routeId)}</span>
+        <span class="ends"><b>To ${esc(b.destination)}</b><small>from ${esc(b.fromStation.name)}</small></span>
+        <span class="cnt"><b style="font-size:14px">${b.dwelling ? 'here' : etaRange(b.etaNextSec)}</b>est.</span>
+      </button>`).join('')
+      : `<p class="sub">${serviceRunning(min) ? 'No bus estimated to arrive next at this key station right now.' : 'Service is over for today (~6 AM–10 PM).'}</p>`}
+    <div class="note">Arrival times are estimates from the frequency model, not live GPS.</div>`);
+  wireBack();
+  $('detail').querySelectorAll('[data-route]').forEach(el =>
+    el.onclick = () => selectRoute(el.dataset.route));
+  $('detail').querySelectorAll('[data-bus]').forEach(el =>
+    el.onclick = () => selectBus(el.dataset.bus));
+  if (s.lat != null) map.flyTo([s.lat, s.lon], Math.max(map.getZoom(), 13.5), { duration:.7 });
+}
+// Search
+$('search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(), box = $('results');
+  if (!q){ box.style.display = 'none'; return; }
+  const routeHits = data.routes.filter(r => r.id.toLowerCase().includes(q) ||
+    (byId[r.stops[0]]?.name + ' ' + byId[r.stops[r.stops.length-1]]?.name).toLowerCase().includes(q)).slice(0, 6);
+  const stationHits = data.stations.filter(s => s.name.toLowerCase().includes(q)).slice(0, 6);
+  box.innerHTML =
+    routeHits.map(r => `<button data-sr="${esc(r.id)}"><span class="badge" style="background:${r.type==='brts' ? colorOf[r.id] : '#475e75'};min-width:42px;padding:5px 4px;font-size:12.5px">${esc(r.id)}</span>
+      ${esc(byId[r.stops[0]]?.name || r.from)} → ${esc(byId[r.stops[r.stops.length-1]]?.name || r.to)}<span class="kind">route</span></button>`).join('') +
+    stationHits.map(s => `<button data-ss="${esc(s.id)}">📍 ${esc(s.name)}<span class="kind">station</span></button>`).join('') ||
+    '<button>No matches</button>';
+  box.style.display = 'block';
+  box.querySelectorAll('[data-sr]').forEach(b => b.onclick = () => { box.style.display='none'; selectRoute(b.dataset.sr); });
+  box.querySelectorAll('[data-ss]').forEach(b => b.onclick = () => { box.style.display='none'; showStation(b.dataset.ss); });
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search')) $('results').style.display = 'none';
+});
+// Tabs + sheet
+function setTab(name){
+  for (const [id, view] of [['tabRoutes','routesView'],['tabPlan','planView'],['tabAbout','aboutView']]){
+    $(id).classList.toggle('active', id === name);
+    $(view).style.display = id === name ? (view === 'routesView' ? 'flex' : 'block') : 'none';
+  }
+  if (innerWidth <= 760) $('panel').classList.add('expanded');
+}
+$('tabRoutes').onclick = () => setTab('tabRoutes');
+$('tabPlan').onclick = () => setTab('tabPlan');
+$('tabAbout').onclick = () => setTab('tabAbout');
+$('handle').onclick = () => {
+  const p = $('panel');
+  if (p.classList.contains('expanded')) p.classList.remove('expanded');
+  else if (p.classList.contains('peek')) p.classList.remove('peek');
+  else p.classList.add('expanded');
+};
+function renderPlan(){
+  const opts = data.stations.slice().sort((a,b) => a.name.localeCompare(b.name))
+    .map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  $('planFrom').innerHTML = opts; $('planTo').innerHTML = opts;
+  $('planFrom').value = 'udhna-darwaja'; $('planTo').value = 'sachin-gidc';
+  $('planBtn').onclick = () => {
+    const from = $('planFrom').value, to = $('planTo').value, out = $('planOut');
+    if (from === to){ out.innerHTML = '<div class="plan-card">Pick two different stations.</div>'; return; }
+    const hits = [];
+    for (const r of brts){
+      for (const stops of [r.stops, [...r.stops].reverse()]){
+        const i = stops.indexOf(from), j = stops.indexOf(to);
+        if (i >= 0 && j > i){
+          const path = buildPath(stops.map(id => byId[id]), r.stops === stops ? geometry.routes?.[r.id] : null);
+          const a = path.segs.find(s => s.from.id === from), b = path.segs.find(s => s.to.id === to);
+          if (a && b){
+            const km = b.startDistKm + b.distKm - a.startDistKm;
+            const mins = (b.endSec - a.startSec) / 60;
+            hits.push({ r, km, mins, stopsBetween: j - i });
+          }
+        }
+      }
+    }
+    out.innerHTML = hits.length ? hits.map(h => `<div class="plan-card">
+      <b><span class="badge" style="background:${colorOf[h.r.id]};min-width:42px;padding:5px 4px;font-size:12.5px">${esc(h.r.id)}</span>
+      ${esc(byId[from].name)} → ${esc(byId[to].name)}</b><br>
+      ~${h.km.toFixed(1)} km · ~${Math.round(h.mins)} min ride · ${h.stopsBetween} key stops<br>
+      Fare estimate ₹${fareEstimate(h.km)} (₹5–₹25 distance slabs, reported) · buses every 5–10 min peak, 10–20 off-peak
+      <div style="margin-top:9px"><button class="btn" data-plan-route="${esc(h.r.id)}">Show route on map</button></div>
+    </div>`).join('')
+    : `<div class="plan-card">No direct BRTS route between these key stations in current data. A change at an interchange (Railway Station, Adajan Patiya, Kapodra, Sarthana) is usually needed — check the official Sitilink app or Google Maps transit for the exact connection.</div>`;
+    out.querySelectorAll('[data-plan-route]').forEach(b => b.onclick = () => {
+      setTab('tabRoutes'); selectRoute(b.dataset.planRoute); });
   };
 }
-// planner
-const planStations=stations.filter(s=>brts.some(r=>r.stops.includes(s.id)));
-for(const id of ['planFrom','planTo'])
-  document.getElementById(id).innerHTML=planStations.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-document.getElementById('planTo').selectedIndex=Math.min(5,planStations.length-1);
-document.getElementById('planBtn').onclick=async()=>{
-  const f=document.getElementById('planFrom').value,t=document.getElementById('planTo').value;
-  const out=document.getElementById('planOut');
-  if(f===t){out.innerHTML='<div class="note">Pick two different stations.</div>';return;}
-  const {options}=await (await fetch(`/api/plan?from=${f}&to=${t}`)).json();
-  out.innerHTML=options.length?options.map(o=>`
-    <div class="plan-card"><b>Route ${o.route}</b> towards ${o.direction}<br>
-    ${o.from} → ${o.to} · ~${o.approxKm} km · ~${o.approxMinutes} min · fare approx. ₹${o.fareEstimateInr}<br>
-    <small style="color:var(--muted)">${o.note}</small></div>`).join('')
-    +`<a class="btn primary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=${encodeURIComponent(stById[f].name+', Surat')}&destination=${encodeURIComponent(stById[t].name+', Surat')}">Live journey on Google Maps</a>`
-    :'<div class="note">No direct BRTS route between these key stations in our data. Try Google Maps transit for options with a change.</div>';
-};
-document.getElementById('aboutView').innerHTML=`
-  <h2 style="margin-bottom:10px">How positions are estimated</h2>
-  <div class="note">Surat BRTS live GPS exists inside the official Sitilink app and Google Maps, but there is <b>no public live feed</b> (no GTFS-realtime / open API found, checked 27 Dec 2026). So bus markers here are <b>estimates</b>, clearly labelled — never live GPS.</div>
-  <p style="font-size:13.5px;line-height:1.7;color:var(--muted)">
-  Model: buses are assumed to depart each terminal every ~7.5 min in peak hours and ~15 min off-peak
-  (reported frequency: 5–10 min peak, 10–20 min off-peak), travel key-station geometry at ~18 km/h
-  with ~25 second station stops, between approx. 6:00 AM and 10:00 PM. Same clock time always shows
-  the same estimated positions. Real buses will differ — traffic, bunching and route changes happen.
-  Expected error can be several minutes; treat ETAs as ranges.<br><br>
-  Data: route list from Wikipedia “Surat Bus Rapid Transit System” cross-checked with SMC/Sitilink
-  reporting; station coordinates from OpenStreetMap (stations without an OSM coordinate are listed
-  without a pin rather than guessed). BRTS has 148 stations — this map shows key stations per route.
-  Fare approx. ₹5–25 by distance, 20% off in the Sitilink app.</p>`;
-renderList(); drawLines(); drawBuses();
-setInterval(()=>{document.getElementById('clock').textContent=
-  new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false});},1000);
-setInterval(drawBuses,5000);
+function renderAbout(){
+  const pinned = data.stations.filter(s => s.lat != null).length;
+  $('aboutView').innerHTML = `<h2>About this data</h2>
+    <p><b>Positions are estimates, not live GPS.</b> Surat's real-time bus GPS exists only inside the official Sitilink app and Google Maps — there is no public live feed to read. This map places buses with a deterministic model: departures every ~10 min in peak hours and ~20 min off-peak (conservative end of reported 5–10 / 10–20 min frequencies), ~${AVG_SPEED_KMH} km/h along the road corridor, short dwell at key stations. A real bus can be minutes ahead or behind its estimate.</p>
+    <p><b>Coverage:</b> ${brts.length} BRTS routes, ${data.stations.length} key stations (${pinned} with verified map pins; the full network has ~148 stations). Route lines follow real roads via OSRM/OpenStreetMap routing between verified station coordinates — a road-following approximation, not the exact median busway.</p>
+    <p><b>Sources:</b> route and station names from public Sitilink/SMC reporting and press coverage; station pins from OpenStreetMap and public place listings, checked 28 Dec 2026; fares ₹5–₹25 distance slabs as reported. Service hours ~6 AM–10 PM are approximate and vary by route.</p>
+    <p>For exact live tracking use the <a href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app" target="_blank" rel="noopener" style="color:var(--accent)">official Sitilink app</a> or Google Maps transit directions.</p>
+    <p style="color:var(--muted)">Independent fan-made tracker by Karan Rajbhar. Not affiliated with SMC or Sitilink. Layout inspired by TrainRadar (MIT).</p>`;
+}
+init().catch(err => { $('svcPill').textContent = 'Could not load network data — refresh to retry.'; console.error(err); });
 </script>
 </body>
 </html>

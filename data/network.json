@@ -1,19 +1,19 @@
 {
- "generated": "2026-12-27",
+ "generated": "2026-12-28",
  "stations": [
   {
    "id": "adajan-gsrtc",
    "name": "Adajan G.S.R.T.C.",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.199341,
+   "lon": 72.808794,
+   "coordSource": "Public place listing (Adajan GSRTC bus station), checked 28 Dec 2026"
   },
   {
    "id": "adajan-patiya",
    "name": "Adajan Patiya",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.202,
+   "lon": 72.8085,
+   "coordSource": "Public place listings for Adajan Patiya junction area (Rani Laxmibai Marg), checked 28 Dec 2026; locality-level pin"
   },
   {
    "id": "athwa-gate",
@@ -46,23 +46,23 @@
   {
    "id": "katargam-darwaja",
    "name": "Katargam Darwaja",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.211059,
+   "lon": 72.826028,
+   "coordSource": "Public place listings (Katargaam Darwaja; Ramji Mandir Katargam Darwaja nearby), checked 28 Dec 2026"
   },
   {
    "id": "kharwarnagar",
    "name": "Kharwarnagar",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.177825,
+   "lon": 72.833971,
+   "coordSource": "Public place listing (Kharwarnagar BRTS Station), checked 28 Dec 2026"
   },
   {
    "id": "udhna-gsrtc",
    "name": "Udhna G.S.R.T.C.",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.166632,
+   "lon": 72.842225,
+   "coordSource": "Public place listing (Udhna Bus Depot GSRTC), checked 28 Dec 2026"
   },
   {
    "id": "pandesara-gidc",
@@ -130,9 +130,9 @@
   {
    "id": "anuvrat-dwar",
    "name": "Anuvrat Dwar",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.15958,
+   "lon": 72.794768,
+   "coordSource": "Public place listing (Anuvrat Dwar BRTS West), checked 28 Dec 2026"
   },
   {
    "id": "hirabaug",
@@ -158,9 +158,9 @@
   {
    "id": "amazia",
    "name": "Amazia Amusement Park",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.1945564,
+   "lon": 72.8649911,
+   "coordSource": "OpenStreetMap (Nominatim: Amazia), checked 28 Dec 2026"
   },
   {
    "id": "puna-gam",
@@ -200,9 +200,9 @@
   {
    "id": "jahangirpura-hall",
    "name": "Jahangirpura Community Hall",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.228016,
+   "lon": 72.790149,
+   "coordSource": "Public place listing (Jahangirpura Community Hall BRTS), checked 28 Dec 2026"
   },
   {
    "id": "kadodara",
@@ -214,9 +214,9 @@
   {
    "id": "pal-rto",
    "name": "Pal R.T.O.",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.181956,
+   "lon": 72.782549,
+   "coordSource": "Apple Maps place listing (PAL RTO, Adajan Hazira Main Rd), checked 28 Dec 2026"
   },
   {
    "id": "kosad",
@@ -228,16 +228,16 @@
   {
    "id": "kosad-ews",
    "name": "Kosad EWS H2",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.253382,
+   "lon": 72.852392,
+   "coordSource": "Public place listing (Kosad Awas H2, Amroli-Kosad Rd; station serves the H2 housing), checked 28 Dec 2026"
   },
   {
    "id": "althan-depot",
    "name": "Althan Depot Terminal",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.150374,
+   "lon": 72.809648,
+   "coordSource": "Public place listing (Althan Electric Bus BRTS Depot, Canal Way Althan Rd), checked 28 Dec 2026"
   },
   {
    "id": "dindoli",
@@ -249,9 +249,9 @@
   {
    "id": "dindoli-varigruh",
    "name": "Dindoli Varigruh",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.151161,
+   "lon": 72.864705,
+   "coordSource": "Public place listing (Varigruh BRTS Station, Dindoli), checked 28 Dec 2026"
   },
   {
    "id": "kamrej",
@@ -277,9 +277,9 @@
   {
    "id": "gajera-circle",
    "name": "Gajera Circle",
-   "lat": null,
-   "lon": null,
-   "coordSource": null
+   "lat": 21.226801,
+   "lon": 72.838021,
+   "coordSource": "Public place listing + Wikimapia (Gajera Circle roundabout, Katargam), checked 28 Dec 2026"
   },
   {
    "id": "varachha",
