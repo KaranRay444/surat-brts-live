@@ -294,8 +294,7 @@ async function createMap(){
     attributionControl:{ compact:true },
     dragRotate:false, pitchWithRotate:false, touchPitch:false });
   map.touchZoomRotate.disableRotation();
-  map.on('error', e => { if (style !== FALLBACK_STYLE && !map.__fellBack){
-    map.__fellBack = true; map.setStyle(FALLBACK_STYLE); } });
+  map.on('error', e => { console.warn('map error', e && e.error && e.error.message); });
   $('zoomIn').onclick = () => map.zoomIn();
   $('zoomOut').onclick = () => map.zoomOut();
   $('fitBtn').onclick = () => { follow = false;
