@@ -345,8 +345,9 @@ async function init(){
   brts = data.routes.filter(r => r.type === 'brts');
   city = data.routes.filter(r => r.type === 'city');
   brts.forEach(r => colorOf[r.id] = COLORS[ci++ % COLORS.length]);
+  renderChips(); renderList(); renderPlan(); renderAbout();
   await ready;
-  drawRoutes(); drawStations(); renderChips(); renderList(); renderPlan(); renderAbout();
+  drawRoutes(); drawStations(); styleLines();
   tick(); setInterval(tick, 1000);
   requestAnimationFrame(animate);
   const q = new URLSearchParams(location.search);
