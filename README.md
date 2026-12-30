@@ -118,9 +118,13 @@ Full visual rebuild after V1 read as tiny pills on straight lines:
   place listings, source recorded per station in `data/network.json`).
   Someshwar Junction remains unpinned — no trustworthy coordinate found;
   it is never guessed.
-- Leaflet 1.9.4 is vendored in `public/vendor/` (BSD-2, see LICENSE) so
-  the page has no CDN dependency. Map tiles: Esri World Dark Gray
-  (CARTO basemaps now require an API key).
+- MapLibre GL JS 4.7.1 is vendored in `public/vendor/` (BSD-3, see
+  MAPLIBRE-LICENSE.txt) so the page has no CDN dependency. Base map:
+  Ola Maps dark vector style, fetched through the server-side proxy at
+  `/api/ola/*` — the `OLA_MAPS_API_KEY` env var never reaches the browser.
+  Without the key the map falls back to OpenStreetMap raster tiles.
+  The map is locked to Surat: default frame is the city and pan/zoom are
+  bounded to the Surat + BRTS corridor area.
 - Position model: departures every ~10 min peak / ~20 min off-peak
   (conservative end of reported 5–10 / 10–20), ~20 km/h along geometry,
   25 s dwell at key stations. `?t=09:00` previews another time of day

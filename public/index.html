@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Surat BRTS Live — Sitilink buses on the map</title>
 <meta name="description" content="Trainradar-style live map of Surat BRTS and Sitilink buses: routes, stations, journey planner and clearly-labelled estimated bus positions.">
-<link rel="stylesheet" href="./vendor/leaflet.css">
+<link rel="stylesheet" href="./vendor/maplibre-gl.css">
 <style>
 :root{
   --bg:#07111c; --panel:rgba(10,22,36,.92); --panel-solid:#0b1a2b; --card:#122539;
@@ -17,11 +17,13 @@
 html,body{height:100%;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
 #map{position:absolute;inset:0;background:#0a1622}
-.leaflet-container{font-family:inherit;background:#0a1622}
-.tiles-dark{filter:brightness(.72) contrast(1.08) saturate(.55)}
+.maplibregl-map{font-family:inherit;background:#0a1622}
 .zoom-mini .station-label{display:none}
-.leaflet-control-attribution{background:rgba(7,17,28,.75)!important;color:#7d94ab!important;font-size:10px!important}
-.leaflet-control-attribution a{color:#9db8d2!important}
+.station-wrap{position:relative;width:13px;height:13px;cursor:pointer}
+.station-wrap .station-label{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+.maplibregl-ctrl-attrib{background:rgba(7,17,28,.75)!important;color:#7d94ab!important;font-size:10px!important}
+.maplibregl-ctrl-attrib a{color:#9db8d2!important}
+.maplibregl-ctrl-attrib-button{filter:invert(.8)}
 
 /* ---------- top bar ---------- */
 .topbar{position:absolute;top:14px;left:14px;right:14px;z-index:1200;display:flex;gap:10px;align-items:flex-start;pointer-events:none}
@@ -54,7 +56,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .clockpill small{color:var(--muted);font-size:11px;font-weight:600}
 
 /* ---------- status strip ---------- */
-.statusbar{position:absolute;top:82px;left:14px;z-index:1100;display:flex;gap:8px;flex-wrap:wrap;max-width:min(640px,calc(100% - 28px))}
+.statusbar{position:absolute;top:84px;left:14px;z-index:1100;display:flex;gap:8px;flex-wrap:wrap;max-width:min(640px,calc(100% - 28px))}
 .pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
   border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .pill.warn{border-color:rgba(251,191,36,.45);color:#ffd97a}
@@ -65,13 +67,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
   background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;
   overflow:hidden;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
 .handle{display:none}
-.tabs{display:flex;gap:4px;padding:12px 12px 0}
-.tabs button{flex:1;padding:10px 6px;background:transparent;border:1px solid transparent;border-radius:12px;
+.tabs{display:flex;gap:8px;padding:14px 14px 0}
+.tabs button{flex:1;min-height:48px;padding:12px 6px;background:transparent;border:1px solid transparent;border-radius:12px;
   color:var(--muted);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
 .tabs button.active{color:var(--text);background:var(--card);border-color:var(--line)}
-.chips{display:flex;gap:6px;padding:12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:8px;padding:14px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+.chip{flex:none;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);
   color:var(--muted);font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer}
 .chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .list{overflow-y:auto;flex:1;min-height:0;padding:6px}
@@ -113,8 +115,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .fact small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
 .fact b{font-size:14px}
-.btnrow{display:flex;gap:8px;margin-bottom:12px}
-.btn{flex:1;display:block;padding:12px 8px;border-radius:13px;border:1px solid var(--line);background:var(--card);
+.btnrow{display:flex;gap:10px;margin-bottom:12px}
+.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 8px;border-radius:13px;border:1px solid var(--line);background:var(--card);
   color:var(--text);font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.on{background:#0e3a5f;border-color:var(--accent);color:#bfe1ff}
@@ -174,11 +176,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
 .station-dot{width:13px;height:13px;border-radius:50%;background:#fff;border:3.5px solid #e63b2e;
   box-shadow:0 2px 7px rgba(0,0,0,.55)}
 .station-dot.minor{width:9px;height:9px;border-width:2.5px}
-.station-label{background:transparent!important;border:none!important;box-shadow:none!important;
-  color:#dbe9f7!important;font-size:11.5px;font-weight:700;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.8);padding:0!important}
-.station-label::before{display:none}
-.leaflet-popup-content-wrapper{background:var(--panel-solid);color:var(--text);border-radius:14px;border:1px solid var(--line)}
-.leaflet-popup-tip{background:var(--panel-solid)}
+.station-label{color:#dbe9f7;font-size:11.5px;font-weight:700;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.8)}
 .map-ctl{position:absolute;right:14px;bottom:26px;z-index:1100;display:flex;flex-direction:column;gap:8px}
 .map-ctl button{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);
   color:var(--text);font-size:19px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
@@ -245,7 +243,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
     <div id="planOut"></div>
   </div>
   <div class="plan about" id="aboutView"></div>
-  <div class="foot">Real live tracking: <a href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app" target="_blank" rel="noopener">official Sitilink app</a> · <a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=Surat+Railway+Station" target="_blank" rel="noopener">Google Maps transit</a><br>Map: Esri World Dark Gray · © OpenStreetMap contributors</div>
+  <div class="foot">Real live tracking: <a href="https://play.google.com/store/apps/details?id=com.suratbrts.app.surat_brts_app" target="_blank" rel="noopener">official Sitilink app</a> · <a href="https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=Surat+Railway+Station" target="_blank" rel="noopener">Google Maps transit</a><br>Map: Ola Maps · © OpenStreetMap contributors</div>
 </aside>
 
 <div class="map-ctl">
@@ -254,7 +252,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background
   <button id="fitBtn" title="Fit Surat" style="font-size:15px">◎</button>
 </div>
 
-<script src="./vendor/leaflet.js"></script>
+<script src="./vendor/maplibre-gl.js"></script>
 <script type="module">
 
 import { busesOnRoute, buildPath, istMinutes, serviceRunning, headwayMin, fareEstimate, AVG_SPEED_KMH } from './engine.js';
@@ -275,21 +273,41 @@ const fmtClock = min => { min = ((min % 1440) + 1440) % 1440; let h = Math.floor
 const etaRange = sec => { const m = sec/60; if (m < 1.5) return 'under 2 min';
   return `${Math.max(1,Math.round(m*0.8))}–${Math.round(m*1.25)+1} min`; };
 
-const map = L.map('map', { zoomControl:false, attributionControl:true, minZoom:10, maxZoom:17,
-  zoomSnap:.25, wheelPxPerZoomLevel:90 });
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-  { maxZoom:16, className:'tiles-dark', attribution:'Esri, HERE, Garmin, © OpenStreetMap contributors' }).addTo(map);
-L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-  { maxZoom:16 }).addTo(map);
-map.setView([21.198,72.852], innerWidth>760?12.05:11.6);
-$('zoomIn').onclick = () => map.zoomIn();
-$('zoomOut').onclick = () => map.zoomOut();
-$('fitBtn').onclick = () => { follow = false; map.setView([21.198,72.852], innerWidth>760?12.05:11.6); };
-function zoomClass(){ const z = map.getZoom();
+// Surat-only map: default frame is Surat city, pan/zoom locked to the
+// Surat + BRTS corridor area so zooming out never shows all India/world.
+const SURAT_CENTER = [72.852, 21.198];
+const SURAT_BOUNDS = [[72.60, 21.00], [73.05, 21.42]];
+const FALLBACK_STYLE = { version:8, sources:{ osm:{ type:'raster',
+  tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize:256,
+  attribution:'© OpenStreetMap contributors' } },
+  layers:[{ id:'osm', type:'raster', source:'osm' }] };
+let map = null, mapReady = null;
+async function createMap(){
+  let style = FALLBACK_STYLE;
+  try {
+    const cfg = await fetch('./api/map-config').then(r => r.json());
+    if (cfg.provider === 'ola' && cfg.style) style = cfg.style;
+  } catch {}
+  map = new maplibregl.Map({ container:'map', style,
+    center:SURAT_CENTER, zoom: innerWidth>760 ? 11.9 : 11.3,
+    minZoom:10.7, maxZoom:17, maxBounds:SURAT_BOUNDS,
+    attributionControl:{ compact:true },
+    dragRotate:false, pitchWithRotate:false, touchPitch:false });
+  map.touchZoomRotate.disableRotation();
+  map.on('error', e => { if (style !== FALLBACK_STYLE && !map.__fellBack){
+    map.__fellBack = true; map.setStyle(FALLBACK_STYLE); } });
+  $('zoomIn').onclick = () => map.zoomIn();
+  $('zoomOut').onclick = () => map.zoomOut();
+  $('fitBtn').onclick = () => { follow = false;
+    map.easeTo({ center:SURAT_CENTER, zoom: innerWidth>760 ? 11.9 : 11.3 }); };
+  map.on('zoom', zoomClass); zoomClass();
+  mapReady = new Promise(res => map.on('load', res));
+  return mapReady;
+}
+function zoomClass(){ if (!map) return; const z = map.getZoom();
   document.body.classList.toggle('zoom-mini', z < 12.25);
   document.body.classList.toggle('zoom-far', z >= 12.25 && z < 13.25);
   document.body.classList.toggle('zoom-near', z >= 13.75); }
-map.on('zoomend', zoomClass); zoomClass();
 
 let data, geometry, byId = {}, brts = [], city = [];
 let filter = 'all', selectedRoute = null, selectedBusKey = null, follow = false;
@@ -308,16 +326,19 @@ function busSvg(color){
     <rect x="0" y="31" width="3" height="7" rx="1.5" fill="#101c2a"/><rect x="27" y="31" width="3" height="7" rx="1.5" fill="#101c2a"/>
   </svg>`;
 }
-function busIcon(route){
+function busElement(route){
   const c = colorOf[route.id];
-  return L.divIcon({ className:'', iconSize:[56,56], iconAnchor:[28,25],
-    html:`<div class="bus-wrap"><div class="bus-ring"></div>
-      <div class="bus-label"></div>
-      <div class="bus-rot">${busSvg(c)}</div>
-      <div class="bus-badge" style="background:${c}">${esc(route.id)}</div></div>` });
+  const el = document.createElement('div');
+  el.style.cursor = 'pointer';
+  el.innerHTML = `<div class="bus-wrap"><div class="bus-ring"></div>
+    <div class="bus-label"></div>
+    <div class="bus-rot">${busSvg(c)}</div>
+    <div class="bus-badge" style="background:${c}">${esc(route.id)}</div></div>`;
+  return el;
 }
 
 async function init(){
+  const ready = createMap();
   [data, geometry] = await Promise.all([
     fetch('./network.json').then(r => r.json()),
     fetch('./geometry.json').then(r => r.ok ? r.json() : {routes:{}}).catch(() => ({routes:{}}))]);
@@ -325,6 +346,7 @@ async function init(){
   brts = data.routes.filter(r => r.type === 'brts');
   city = data.routes.filter(r => r.type === 'city');
   brts.forEach(r => colorOf[r.id] = COLORS[ci++ % COLORS.length]);
+  await ready;
   drawRoutes(); drawStations(); renderChips(); renderList(); renderPlan(); renderAbout();
   tick(); setInterval(tick, 1000);
   requestAnimationFrame(animate);
@@ -337,14 +359,22 @@ function routeLatLngs(route){
   return route.stops.map(id => byId[id]).filter(s => s?.lat != null).map(s => [s.lat, s.lon]);
 }
 function drawRoutes(){
+  const features = [];
   for (const r of brts){
     const pts = routeLatLngs(r); if (pts.length < 2) continue;
-    const casing = L.polyline(pts, { color:'#ffffff', weight:6, opacity:.16, lineJoin:'round' }).addTo(map);
-    const line = L.polyline(pts, { color:colorOf[r.id], weight:3.4, opacity:.85, lineJoin:'round' }).addTo(map);
-    line.on('click', () => selectRoute(r.id));
-    casing.on('click', () => selectRoute(r.id));
-    routeLines[r.id] = { line, casing };
+    features.push({ type:'Feature', properties:{ id:r.id, color:colorOf[r.id] },
+      geometry:{ type:'LineString', coordinates: pts.map(([lat,lon]) => [lon,lat]) } });
   }
+  map.addSource('routes', { type:'geojson', data:{ type:'FeatureCollection', features } });
+  map.addLayer({ id:'routes-casing', type:'line', source:'routes',
+    layout:{ 'line-join':'round', 'line-cap':'round' },
+    paint:{ 'line-color':'#ffffff', 'line-width':6, 'line-opacity':.16 } });
+  map.addLayer({ id:'routes-line', type:'line', source:'routes',
+    layout:{ 'line-join':'round', 'line-cap':'round' },
+    paint:{ 'line-color':['get','color'], 'line-width':3.4, 'line-opacity':.9 } });
+  for (const layer of ['routes-line','routes-casing'])
+    map.on('click', layer, e => { const id = e.features?.[0]?.properties?.id;
+      if (id) selectRoute(id); });
 }
 function drawStations(){
   const major = new Set();
@@ -352,11 +382,13 @@ function drawStations(){
   for (const s of data.stations){
     if (s.lat == null) continue;
     const isMajor = major.has(s.id);
-    const m = L.marker([s.lat, s.lon], { icon: L.divIcon({ className:'',
-      iconSize:[13,13], iconAnchor:[6.5,6.5],
-      html:`<div class="station-dot${isMajor?'':' minor'}"></div>` }), zIndexOffset: 500 }).addTo(map);
-    if (isMajor) m.bindTooltip(s.name, { permanent:true, direction:'top', offset:[0,-9], className:'station-label' });
-    m.on('click', () => showStation(s.id));
+    const el = document.createElement('div');
+    el.className = 'station-wrap';
+    el.innerHTML = `<div class="station-dot${isMajor?'':' minor'}"></div>` +
+      (isMajor ? `<div class="station-label">${esc(s.name)}</div>` : '');
+    el.title = s.name;
+    el.addEventListener('click', ev => { ev.stopPropagation(); showStation(s.id); });
+    const m = new maplibregl.Marker({ element:el }).setLngLat([s.lon, s.lat]).addTo(map);
     stationMarkers[s.id] = m;
   }
 }
@@ -380,7 +412,7 @@ function animate(){
   syncBusMarkers();
   if (follow && selectedBusKey){
     const b = currentBuses.find(x => busKey(x) === selectedBusKey);
-    if (b) map.panTo([b.lat, b.lon], { animate:true, duration:.12 });
+    if (b) map.easeTo({ center:[b.lon, b.lat], duration:120 });
   }
 }
 const busKey = b => `${b.routeId}|${b.direction}|${b.departedMin}`;
@@ -391,16 +423,18 @@ function syncBusMarkers(){
     let entry = busMarkers.get(key);
     if (!entry){
       const route = brts.find(r => r.id === b.routeId);
-      const marker = L.marker([b.lat, b.lon], { icon: busIcon(route), zIndexOffset: 900 }).addTo(map);
-      marker.on('click', () => selectBus(key));
-      entry = { marker, el:null, rot:null, wrap:null, label:null };
+      const el = busElement(route);
+      el.addEventListener('click', ev => { ev.stopPropagation(); selectBus(key); });
+      const marker = new maplibregl.Marker({ element:el, anchor:'center', offset:[0,-3] })
+        .setLngLat([b.lon, b.lat]).addTo(map);
+      entry = { marker, el, rot:null, wrap:null, label:null };
       busMarkers.set(key, entry);
     }
-    entry.marker.setLatLng([b.lat, b.lon]);
-    if (!entry.rot){
-      const el = entry.marker.getElement();
-      if (el){ entry.wrap = el.querySelector('.bus-wrap');
-        entry.rot = el.querySelector('.bus-rot'); entry.label = el.querySelector('.bus-label'); }
+    entry.marker.setLngLat([b.lon, b.lat]);
+    if (!entry.rot && entry.el){
+      entry.wrap = entry.el.querySelector('.bus-wrap');
+      entry.rot = entry.el.querySelector('.bus-rot');
+      entry.label = entry.el.querySelector('.bus-label');
     }
     if (entry.rot) entry.rot.style.transform = `translate(-50%,-50%) rotate(${b.heading}deg)`;
     const sel = key === selectedBusKey;
@@ -408,7 +442,7 @@ function syncBusMarkers(){
       (selectedRoute && b.routeId !== selectedRoute) ? .22 : 1;
     if (entry.wrap && entry.wrap.classList.contains('selected') !== sel)
       entry.wrap.classList.toggle('selected', sel);
-    entry.marker.setZIndexOffset(sel ? 2000 : 900);
+    if (entry.el) entry.el.style.zIndex = sel ? 2000 : 900;
     if (sel && entry.label)
       entry.label.textContent = `${b.routeId} → ${b.destination} · ${b.dwelling ? 'at ' + b.toStation.name : 'next ' + b.toStation.name + ' ' + etaRange(b.etaNextSec)}`;
   }
@@ -447,11 +481,16 @@ function renderChips(){
   });
 }
 function styleLines(){
-  for (const r of brts){
-    const { line, casing } = routeLines[r.id] || {}; if (!line) continue;
-    const dim = selectedRoute && selectedRoute !== r.id;
-    line.setStyle({ weight: selectedRoute === r.id ? 6 : 3.4, opacity: dim ? .14 : .9 });
-    casing.setStyle({ weight: selectedRoute === r.id ? 11 : 6, opacity: dim ? .04 : .16 });
+  if (map && map.getLayer && map.getLayer('routes-line')){
+    const sel = selectedRoute;
+    map.setPaintProperty('routes-line', 'line-width',
+      sel ? ['case', ['==', ['get','id'], sel], 6, 3.4] : 3.4);
+    map.setPaintProperty('routes-line', 'line-opacity',
+      sel ? ['case', ['==', ['get','id'], sel], .95, .14] : .9);
+    map.setPaintProperty('routes-casing', 'line-width',
+      sel ? ['case', ['==', ['get','id'], sel], 11, 6] : 6);
+    map.setPaintProperty('routes-casing', 'line-opacity',
+      sel ? ['case', ['==', ['get','id'], sel], .2, .04] : .16);
   }
   document.querySelectorAll('.route-row').forEach(el =>
     el.classList.toggle('sel', el.dataset.route === selectedRoute));
@@ -539,7 +578,11 @@ function selectRoute(id, silent){
   wireBack(); wireTimeline();
   if (!silent && r.type === 'brts'){
     const pts = routeLatLngs(r);
-    if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(.12));
+    if (pts.length){
+      const b = new maplibregl.LngLatBounds();
+      pts.forEach(([lat,lon]) => b.extend([lon,lat]));
+      map.fitBounds(b, { padding:60, maxZoom:14 });
+    }
   }
 }
 function selectBus(key){
@@ -548,7 +591,7 @@ function selectBus(key){
   if (!b) return;
   selectedRoute = b.routeId; styleLines();
   renderBusDetail(b);
-  if (map.getZoom() < 13) map.flyTo([b.lat, b.lon], 13.5, { duration:.7 });
+  if (map.getZoom() < 13) map.flyTo({ center:[b.lon, b.lat], zoom:13.5, duration:700 });
 }
 function renderBusDetail(b){
   const route = brts.find(r => r.id === b.routeId);
@@ -624,7 +667,7 @@ function showStation(id){
     el.onclick = () => selectRoute(el.dataset.route));
   $('detail').querySelectorAll('[data-bus]').forEach(el =>
     el.onclick = () => selectBus(el.dataset.bus));
-  if (s.lat != null) map.flyTo([s.lat, s.lon], Math.max(map.getZoom(), 13.5), { duration:.7 });
+  if (s.lat != null) map.flyTo({ center:[s.lon, s.lat], zoom:Math.max(map.getZoom(), 13.5), duration:700 });
 }
 // Search
 $('search').addEventListener('input', e => {
